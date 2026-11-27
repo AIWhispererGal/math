@@ -67,7 +67,7 @@ export default function App() {
   const info = MODULES.find((m) => m.id === route);
 
   useEffect(() => {
-    document.title = info ? `${info.title} · The Easy Way` : "The Easy Way · Math with Leo and Louie";
+    document.title = info ? `${info.title} · The Easy Way` : "The Easy Way · Math with Leo, Louie and Lāilakh";
   }, [info]);
 
   if (!info) return <Hub onOpen={go} />;
@@ -132,8 +132,8 @@ function Hub({ onOpen }: { onOpen: (id: string) => void }) {
             <p className="kicker">Math for grades 4 and up</p>
             <h1>The Easy Way</h1>
             <p className="lede">
-              Leo and Louie do not like extra work. So they found a picture method for each kind of math that slows kids down. It is still real
-              math. It is just easier to see.
+              Leo, Louie and Lāilakh do not like extra work. So they found a picture method for each kind of math that slows kids down. It is
+              still real math. It is just easier to see.
             </p>
             <label className="name-row">
               We should call you
@@ -156,6 +156,20 @@ function Hub({ onOpen }: { onOpen: (id: string) => void }) {
               {shelf.title}
               <em> · {shelf.note}</em>
             </h2>
+            {shelf.id === "peek" && (
+              <div className="hub-peek sticker">
+                <img src="images/lailakh.webp" alt="Lāilakh, a girl with two braids and a star jacket, shading her eyes to look ahead, a spyglass in her hand" />
+                <div>
+                  <p className="kicker">Meet Lāilakh</p>
+                  <h3>She looks ahead, so nothing surprises you.</h3>
+                  <p>
+                    Lāilakh has her spyglass out. She has already seen the math that comes later: angles, the secret hiding inside every circle,
+                    triangles that measure trees, and the funny little letters grown-ups use. She worked out the easy way through all of it. None
+                    of this is homework. It is a sneak peek.
+                  </p>
+                </div>
+              </div>
+            )}
             <div className="hub-grid">
               {MODULES.filter((m) => m.shelf === shelf.id).map((m) => {
                 const p = sh.progress[m.id];
@@ -189,22 +203,6 @@ function Hub({ onOpen }: { onOpen: (id: string) => void }) {
             </div>
           </section>
         ))}
-
-        <h2 className="hub-h2">
-          Peek ahead
-          <em> · coming next</em>
-        </h2>
-        <section className="hub-peek sticker">
-          <img src="images/lailakh.webp" alt="Lāilakh, a girl with two braids and a star jacket, shading her eyes to look ahead, a spyglass in her hand" />
-          <div>
-            <p className="kicker">Meet Lāilakh</p>
-            <h3>She looks ahead, so nothing surprises you.</h3>
-            <p>
-              Lāilakh has her spyglass out. She can already see angles, the secret hiding inside every circle, and the funny little letters grown-up
-              math uses. She is working out the easy way through all of it. Her shelf opens soon.
-            </p>
-          </div>
-        </section>
 
         <section className="color-ladder sticker">
           <h2>One color code, everywhere</h2>

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { LEO_PIC } from "../shared/LazyLeo";
-export type Host = "Leo" | "Louie";
+export type Host = "Leo" | "Louie" | "Lāilakh";
 export type Mood = "talk" | "cheer" | "think" | "oops" | "nap";
 
 const LOUIE = { src: "images/louie.webp", alt: "Easy Louie, a sleepy kid in a yellow hoodie holding colorful markers" };
+const LAILAKH = { src: "images/lailakh.webp", alt: "Lāilakh, a girl with two braids and a star jacket, shading her eyes to look ahead, a spyglass in her hand" };
 
 /** The module's host with a speech bubble. Same layout for both characters. */
 export function Coach({
@@ -23,7 +24,7 @@ export function Coach({
   return (
     <div className={`coach ${compact ? "compact" : ""}`}>
       <div className={`louie-badge mood-${mood}`}>
-        <img {...(host === "Louie" ? LOUIE : mood === "nap" ? LEO_PIC.yawn : LEO_PIC.lean)} />
+        <img {...(host === "Louie" ? LOUIE : host === "Lāilakh" ? LAILAKH : mood === "nap" ? LEO_PIC.yawn : LEO_PIC.lean)} />
         {mood === "cheer" && <span className="mood-pop star">★</span>}
         {mood === "nap" && <span className="mood-pop zzz">zz</span>}
         {mood === "oops" && <span className="mood-pop q">?</span>}

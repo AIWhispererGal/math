@@ -9,6 +9,7 @@ export type Shelf = { id: string; title: string; note: string };
 export const SHELVES: Shelf[] = [
   { id: "numbers", title: "Number sense", note: "grades 4 to 6" },
   { id: "bridge", title: "Bridge to algebra", note: "grades 6 and up" },
+  { id: "peek", title: "Peek ahead", note: "a first look at what comes later" },
 ];
 
 export type ModuleInfo = {
@@ -20,7 +21,7 @@ export type ModuleInfo = {
   topic: string;
   /** One sentence a kid can read. */
   blurb: string;
-  host: "Leo" | "Louie";
+  host: "Leo" | "Louie" | "Lāilakh";
   color: string;
   pic: ReactNode;
   load: () => Promise<{ default: ComponentType<ModuleProps> }>;
@@ -297,5 +298,91 @@ export const MODULES: ModuleInfo[] = [
       </Pic>
     ),
     load: () => import("./algebra"),
+  },
+  {
+    id: "angles",
+    shelf: "peek",
+    title: "The Angle Chase",
+    topic: "Angles and parallel lines",
+    blurb: "An angle is just a turn. Know one corner and you can chase down all the others. No protractor.",
+    host: "Lāilakh",
+    color: "#7C3AED",
+    pic: (
+      <Pic>
+        <path d="M60 40 L88 22 A33 33 0 0 1 88 58 Z" fill="#DDD0FF" />
+        <path d="M60 40 L32 58 A33 33 0 0 1 32 22 Z" fill="#DDD0FF" />
+        <path d="M60 40 L88 22 A33 33 0 0 0 32 22 Z" fill="#FFE1A6" />
+        <path d="M60 40 L32 58 A33 33 0 0 0 88 58 Z" fill="#FFE1A6" />
+        <path d="M14 70 L106 10 M14 10 L106 70" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+        <circle cx="60" cy="40" r="4.5" fill={INK} />
+      </Pic>
+    ),
+    load: () => import("./angles"),
+  },
+  {
+    id: "pi",
+    shelf: "peek",
+    title: "The Circle's Secret",
+    topic: "Where π comes from",
+    blurb: "Every circle hides the same number. Trap it between two shapes and squeeze.",
+    host: "Lāilakh",
+    color: "#0F9B8E",
+    pic: (
+      <Pic>
+        <rect x="26" y="6" width="68" height="68" fill="#FFE5DC" stroke="#FF7A59" strokeWidth="2.5" />
+        <circle cx="60" cy="40" r="34" fill="#fff" stroke={INK} strokeWidth="3" />
+        <polygon points="94,40 77,69.4 43,69.4 26,40 43,10.6 77,10.6" fill="#D7F0EC" stroke="#0F9B8E" strokeWidth="2.5" strokeLinejoin="round" />
+        <text x="60" y="50" textAnchor="middle" fontSize="28" fontWeight="800" fontStyle="italic" fontFamily="Georgia, serif" fill={INK}>π</text>
+      </Pic>
+    ),
+    load: () => import("./pi"),
+  },
+  {
+    id: "trig",
+    shelf: "peek",
+    title: "Oscar's Triangles",
+    topic: "Sine, cosine, tangent",
+    blurb: "Oscar Had A Heap Of Apples. Seven words that measure a tree from its shadow.",
+    host: "Lāilakh",
+    color: "#EA580C",
+    pic: (
+      <Pic>
+        <polygon points="16,66 100,66 100,14" fill="#FFF3D6" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M90 66 V56 H100" fill="none" stroke={INK} strokeWidth="2.5" />
+        <path d="M42 66 A26 26 0 0 0 38 52.4" fill="none" stroke="#EA580C" strokeWidth="3.5" strokeLinecap="round" />
+        <circle cx="34" cy="20" r="9" fill="#EF4444" stroke={INK} strokeWidth="2.5" />
+        <path d="M34 11 q2 -6 7 -6" fill="none" stroke="#15803D" strokeWidth="3" strokeLinecap="round" />
+        <text x="108" y="44" textAnchor="middle" fontSize="13" fontWeight="800" fill="#EA580C">O</text>
+        <text x="60" y="78" textAnchor="middle" fontSize="13" fontWeight="800" fill="#0F9B8E">A</text>
+        <text x="52" y="34" textAnchor="middle" fontSize="13" fontWeight="800" fill="#7C3AED">H</text>
+      </Pic>
+    ),
+    load: () => import("./trig"),
+  },
+  {
+    id: "letters",
+    shelf: "peek",
+    title: "The Little Letters",
+    topic: "Math symbols",
+    blurb: "n, π, θ, Δ, Σ, √, ∞, ε, i. Each one is a lazy nickname for a picture you already know.",
+    host: "Lāilakh",
+    color: "#DB2777",
+    pic: (
+      <Pic>
+        {[
+          ["Σ", 22, 34, "#7C3AED"],
+          ["θ", 60, 32, "#0F9B8E"],
+          ["Δ", 98, 34, "#EA580C"],
+          ["ε", 22, 70, "#DB2777"],
+          ["∞", 60, 68, "#2563EB"],
+          ["i", 98, 70, "#B45309"],
+        ].map(([ch, x, y, c]) => (
+          <text key={ch} x={x} y={y} textAnchor="middle" fontSize="32" fontWeight="800" fontStyle="italic" fontFamily="Georgia, serif" fill={c as string}>
+            {ch}
+          </text>
+        ))}
+      </Pic>
+    ),
+    load: () => import("./letters"),
   },
 ];

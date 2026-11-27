@@ -70,7 +70,7 @@ function walk(where: string, p: StepProblem<unknown>, vals: Vals, i: number, dep
     walk(where, p, vals, i + 1, depth + 1);
   } else {
     const good: number[] = [];
-    for (let v = -30; v <= 200; v++) {
+    for (let v = -30; v <= 400; v++) {
       const r = st.check ? st.check(v) : true;
       if (r === true) good.push(v);
       else bad(`${where} step ${i} board message`, r);
@@ -91,6 +91,10 @@ const mods = (await Promise.all([
   import("../src/modules/decimals/index"),
   import("../src/modules/ratios/index"),
   import("../src/modules/algebra/index"),
+  import("../src/modules/angles/index"),
+  import("../src/modules/pi/index"),
+  import("../src/modules/trig/index"),
+  import("../src/modules/letters/index"),
 ])) as { def: KitModuleDef<StepProblem<unknown>> }[];
 
 for (const { def } of mods) {
