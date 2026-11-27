@@ -1,6 +1,6 @@
 # The Easy Way
 
-Hands-on math for grades 4 to 6. Each module teaches one visual method for a
+Hands-on math for grades 4 and up. Each module teaches one visual method for a
 kind of arithmetic that tends to slow kids down before pre-algebra. Leo and
 Louie host: two kids who dislike extra work and always look for the easy way.
 
@@ -12,6 +12,14 @@ Louie host: two kids who dislike extra work and always look for the easy way.
 | 4 | Connect the Dots Division | Long division | Each line grabs one group of dots; count the lines |
 | 5 | Factor Lab | Factors, primes, divisibility | Rectangles, quick checks, prime trees, the ladder |
 | 6 | Slice It Fractions | Fractions | Slice a square both ways so the pieces match, then count |
+| 7 | Light and Dark Numbers | Negative numbers | A slider shaded dark to light with grey zero; chips that cancel; "−" is shorthand for dark |
+| 8 | The Fence Stays | Decimals | The decimal point is a fence that never moves; the digits slide past it |
+| 9 | Batches and Blocks | Ratios and percent | Ratio tables (find one first), then percent from ten-percent blocks |
+| 10 | The Mystery Box | Algebra | x is a cardboard box on a level scale; do the same to both sides |
+
+Modules 1 to 6 are the "Number sense" shelf (grades 4 to 6). Modules 7 to 10 are
+"Bridge to algebra" (grades 6 and up). A third host, Lāilakh, is introduced on the
+home screen for a future "Peek ahead" shelf.
 
 One place-value color code is used everywhere: orange ones, green tens, blue
 hundreds, purple thousands, pink tenths, cyan hundredths (`src/shared/places.ts`).
@@ -35,7 +43,8 @@ src/
     registry.tsx     the list of modules shown on the home screen
     multiply/        Stick Multiplication (its own full-screen board layout)
     divide/          Connect the Dots Division (its own shell and solver)
-    facts/ jumps/ fractions/ factors/   modules built on the shared kit
+    facts/ jumps/ fractions/ factors/ negatives/ decimals/ ratios/ algebra/
+                     modules built on the shared kit
   kit/               shared lesson shell: path, lesson talk, step-by-step play, number pad
   shared/            place colors, sound, saved settings, the two characters
   styles/            ez.css (sticker look, used by everything but multiply), leo.css

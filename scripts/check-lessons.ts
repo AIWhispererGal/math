@@ -87,6 +87,10 @@ const mods = (await Promise.all([
   import("../src/modules/jumps/index"),
   import("../src/modules/fractions/index"),
   import("../src/modules/factors/index"),
+  import("../src/modules/negatives/index"),
+  import("../src/modules/decimals/index"),
+  import("../src/modules/ratios/index"),
+  import("../src/modules/algebra/index"),
 ])) as { def: KitModuleDef<StepProblem<unknown>> }[];
 
 for (const { def } of mods) {

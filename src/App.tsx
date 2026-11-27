@@ -1,5 +1,5 @@
 import { Component, Suspense, lazy, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
-import { MODULES, type ModuleInfo, type ModuleProps } from "./modules/registry";
+import { MODULES, SHELVES, type ModuleInfo, type ModuleProps } from "./modules/registry";
 import { PLACES } from "./shared/places";
 import { playTone } from "./shared/sound";
 import { shared, useShared } from "./shared/store";
@@ -94,7 +94,6 @@ function Hub({ onOpen }: { onOpen: (id: string) => void }) {
   const sh = useShared();
   const [draft, setDraft] = useState(sh.name);
   const stars = useMemo(() => Object.values(sh.progress).reduce((n, p) => n + p.stars, 0), [sh.progress]);
-  const started = MODULES.filter((m) => sh.progress[m.id]?.done).length;
 
   return (
     <div className="ez">
@@ -130,7 +129,7 @@ function Hub({ onOpen }: { onOpen: (id: string) => void }) {
             <img src="images/louie.webp" alt="" />
           </div>
           <div className="hub-copy">
-            <p className="kicker">Math for grades 4 to 6</p>
+            <p className="kicker">Math for grades 4 and up</p>
             <h1>The Easy Way</h1>
             <p className="lede">
               Leo and Louie do not like extra work. So they found a picture method for each kind of math that slows kids down. It is still real
@@ -151,40 +150,61 @@ function Hub({ onOpen }: { onOpen: (id: string) => void }) {
           </div>
         </section>
 
-        <h2 className="hub-h2">
-          Pick a method{started > 0 && <em> · {started} of {MODULES.length} started</em>}
-        </h2>
-        <div className="hub-grid">
-          {MODULES.map((m, i) => {
-            const p = sh.progress[m.id];
-            const pct = p && p.total ? Math.round((p.done / p.total) * 100) : 0;
-            return (
-              <button key={m.id} className="mod-card sticker" onClick={() => onOpen(m.id)} style={{ ["--mod" as string]: m.color }}>
-                <span className="mod-art">{m.pic}</span>
-                <span className="mod-body">
-                  <span className="kicker">
-                    {i + 1} · {m.topic}
-                  </span>
-                  <strong>{m.title}</strong>
-                  <span className="mod-blurb">{m.blurb}</span>
-                  <span className="mod-foot">
-                    <span className="mod-host">with {m.host}</span>
-                    {p && p.total > 0 ? (
-                      <span className="mod-bar" aria-label={`${p.done} of ${p.total} steps done`}>
-                        <i style={{ width: `${Math.max(pct, p.done ? 8 : 0)}%` }} />
-                        <b>
-                          {p.done}/{p.total}
-                        </b>
+        {SHELVES.map((shelf) => (
+          <section key={shelf.id}>
+            <h2 className="hub-h2">
+              {shelf.title}
+              <em> · {shelf.note}</em>
+            </h2>
+            <div className="hub-grid">
+              {MODULES.filter((m) => m.shelf === shelf.id).map((m) => {
+                const p = sh.progress[m.id];
+                const pct = p && p.total ? Math.round((p.done / p.total) * 100) : 0;
+                return (
+                  <button key={m.id} className="mod-card sticker" onClick={() => onOpen(m.id)} style={{ ["--mod" as string]: m.color }}>
+                    <span className="mod-art">{m.pic}</span>
+                    <span className="mod-body">
+                      <span className="kicker">
+                        {MODULES.indexOf(m) + 1} · {m.topic}
                       </span>
-                    ) : (
-                      <span className="mod-new">New</span>
-                    )}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                      <strong>{m.title}</strong>
+                      <span className="mod-blurb">{m.blurb}</span>
+                      <span className="mod-foot">
+                        <span className="mod-host">with {m.host}</span>
+                        {p && p.total > 0 ? (
+                          <span className="mod-bar" aria-label={`${p.done} of ${p.total} steps done`}>
+                            <i style={{ width: `${Math.max(pct, p.done ? 8 : 0)}%` }} />
+                            <b>
+                              {p.done}/{p.total}
+                            </b>
+                          </span>
+                        ) : (
+                          <span className="mod-new">New</span>
+                        )}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+
+        <h2 className="hub-h2">
+          Peek ahead
+          <em> · coming next</em>
+        </h2>
+        <section className="hub-peek sticker">
+          <img src="images/lailakh.webp" alt="Lāilakh, a girl with two braids and a star jacket, shading her eyes to look ahead, a spyglass in her hand" />
+          <div>
+            <p className="kicker">Meet Lāilakh</p>
+            <h3>She looks ahead, so nothing surprises you.</h3>
+            <p>
+              Lāilakh has her spyglass out. She can already see angles, the secret hiding inside every circle, and the funny little letters grown-up
+              math uses. She is working out the easy way through all of it. Her shelf opens soon.
+            </p>
+          </div>
+        </section>
 
         <section className="color-ladder sticker">
           <h2>One color code, everywhere</h2>

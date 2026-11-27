@@ -3,8 +3,17 @@ import { PLACES } from "../shared/places";
 
 export type ModuleProps = { onHome: () => void };
 
+export type Shelf = { id: string; title: string; note: string };
+
+/** The home screen groups modules into shelves, easiest first. */
+export const SHELVES: Shelf[] = [
+  { id: "numbers", title: "Number sense", note: "grades 4 to 6" },
+  { id: "bridge", title: "Bridge to algebra", note: "grades 6 and up" },
+];
+
 export type ModuleInfo = {
   id: string;
+  shelf: string;
   /** Name of the method. */
   title: string;
   /** The school topic it helps with. */
@@ -32,6 +41,7 @@ const Pic = ({ children }: { children: ReactNode }) => (
 export const MODULES: ModuleInfo[] = [
   {
     id: "jumps",
+    shelf: "numbers",
     title: "Friendly Jumps",
     topic: "Adding and subtracting",
     blurb: "Hop along a number line. Land on easy numbers. No borrowing needed.",
@@ -52,6 +62,7 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: "facts",
+    shelf: "numbers",
     title: "Break-Apart Facts",
     topic: "Times tables",
     blurb: "Stuck on 7 × 8? Cut it into two facts you already know.",
@@ -71,6 +82,7 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: "multiply",
+    shelf: "numbers",
     title: "Stick Multiplication",
     topic: "Multiplying big numbers",
     blurb: "Cross lines. Count the dots where they meet. That is the answer.",
@@ -100,6 +112,7 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: "divide",
+    shelf: "numbers",
     title: "Connect the Dots Division",
     topic: "Long division",
     blurb: "Each line grabs a group of dots. Count the lines. Done.",
@@ -124,6 +137,7 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: "factors",
+    shelf: "numbers",
     title: "Factor Lab",
     topic: "Factors, primes and shared factors",
     blurb: "Build rectangles, split numbers into primes, and spot what divides what.",
@@ -151,6 +165,7 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: "fractions",
+    shelf: "numbers",
     title: "Slice It Fractions",
     topic: "Fractions",
     blurb: "Slice a square two ways. Now the pieces match and you can add them.",
@@ -170,5 +185,117 @@ export const MODULES: ModuleInfo[] = [
       </Pic>
     ),
     load: () => import("./fractions"),
+  },
+  {
+    id: "negatives",
+    shelf: "bridge",
+    title: "Light and Dark Numbers",
+    topic: "Negative numbers",
+    blurb: "Light numbers, dark numbers, and grey zero in the middle. The minus sign is just a lazy way to write dark.",
+    host: "Louie",
+    color: "#6B6475",
+    pic: (
+      <Pic>
+        <defs>
+          <linearGradient id="regFade" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor={INK} />
+            <stop offset="0.5" stopColor="#9a94a0" />
+            <stop offset="1" stopColor="#fff" />
+          </linearGradient>
+        </defs>
+        <rect x="10" y="20" width="100" height="16" rx="8" fill="url(#regFade)" stroke={INK} strokeWidth="2.5" />
+        <path d="M 78 16 l -6 -9 h 12 Z" fill="#FFC857" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+        {[
+          [24, INK, "#fff", "3"],
+          [42, INK, "#fff", "2"],
+          [60, "#9a94a0", "#fff", "0"],
+          [78, "#fff", INK, "2"],
+          [96, "#fff", INK, "3"],
+        ].map(([x, fill, ink, t]) => (
+          <g key={x}>
+            <circle cx={x} cy="56" r="9" fill={fill as string} stroke={INK} strokeWidth="2" />
+            <text x={x} y="60" textAnchor="middle" fontSize="10" fontWeight="800" fill={ink as string}>
+              {t}
+            </text>
+          </g>
+        ))}
+      </Pic>
+    ),
+    load: () => import("./negatives"),
+  },
+  {
+    id: "decimals",
+    shelf: "bridge",
+    title: "The Fence Stays",
+    topic: "Decimals",
+    blurb: "The dot never moves. The digits slide past it. Times ten is one slide to the left.",
+    host: "Louie",
+    color: "#DB2777",
+    pic: (
+      <Pic>
+        {[
+          [14, PLACES[1], ""],
+          [38, PLACES[0], "3"],
+          [70, PLACES[-1], "4"],
+          [94, PLACES[-2], ""],
+        ].map(([x, P, t]) => (
+          <g key={x as number}>
+            <rect x={x as number} y="14" width="22" height="52" rx="6" fill={(P as typeof PLACES[0]).soft} stroke={INK} strokeWidth="2" />
+            <text x={(x as number) + 11} y="49" textAnchor="middle" fontSize="22" fontWeight="800" fill={(P as typeof PLACES[0]).ink}>
+              {t as string}
+            </text>
+          </g>
+        ))}
+        <rect x="62" y="8" width="6" height="58" rx="3" fill="#f5b942" stroke="#8a5a0a" strokeWidth="1.5" />
+        <circle cx="65" cy="72" r="3" fill={INK} />
+        <path d="M 30 8 Q 40 0 50 8" fill="none" stroke={INK} strokeWidth="2" />
+        <path d="M 28 9 l 7 -1 l -3 -6 Z" fill={INK} />
+      </Pic>
+    ),
+    load: () => import("./decimals"),
+  },
+  {
+    id: "ratios",
+    shelf: "bridge",
+    title: "Batches and Blocks",
+    topic: "Ratios and percent",
+    blurb: "Never work out the hard amount. Find one batch, or one ten-percent block, and build from there.",
+    host: "Leo",
+    color: "#0891B2",
+    pic: (
+      <Pic>
+        {Array.from({ length: 10 }, (_, i) => (
+          <rect key={i} x={10 + i * 10} y="26" width="10" height="28" fill={i < 3 ? "#F9A8D4" : "#fff"} stroke={INK} strokeWidth="1.5" />
+        ))}
+        <rect x="10" y="26" width="100" height="28" fill="none" stroke={INK} strokeWidth="2.5" rx="2" />
+        <path d="M 10 60 v 5 H 40 v -5" fill="none" stroke="#DB2777" strokeWidth="2.5" />
+        <text x="25" y="77" textAnchor="middle" fontSize="11" fontWeight="800" fill={INK}>30%</text>
+        <text x="60" y="18" textAnchor="middle" fontSize="11" fontWeight="800" fill={INK}>10% each</text>
+      </Pic>
+    ),
+    load: () => import("./ratios"),
+  },
+  {
+    id: "algebra",
+    shelf: "bridge",
+    title: "The Mystery Box",
+    topic: "Algebra",
+    blurb: "x is a cardboard box with a number hiding inside. Keep the scale level and the box tells you.",
+    host: "Leo",
+    color: "#C98A3C",
+    pic: (
+      <Pic>
+        <rect x="18" y="22" width="22" height="22" rx="3" fill="#E3B981" stroke={INK} strokeWidth="2.5" />
+        <text x="29" y="39" textAnchor="middle" fontSize="14" fontWeight="800" fontStyle="italic" fill={INK}>x</text>
+        <circle cx="50" cy="36" r="6" fill="#FFC857" stroke={INK} strokeWidth="2" />
+        {[72, 86, 100, 79, 93].map((x, i) => (
+          <circle key={x} cx={x} cy={i < 3 ? 38 : 25} r="6" fill="#FFC857" stroke={INK} strokeWidth="2" />
+        ))}
+        <path d="M 10 46 H 58 M 64 46 H 110" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+        <path d="M 34 46 V 58 H 87 V 46" fill="none" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M 60 58 l -9 16 h 18 Z" fill="#F3E2C8" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+      </Pic>
+    ),
+    load: () => import("./algebra"),
   },
 ];
