@@ -1,0 +1,172 @@
+import { useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { playTone } from "../shared/sound";
+import { Ask, type AskPart } from "./Ask";
+import { Coach, type Host, type Mood } from "./Coach";
+
+/**
+ * The play screen every new module shares.
+ * A problem is a list of small steps. Each step is one tiny question or one
+ * move on the picture ("board"). Later steps may depend on earlier answers,
+ * so `steps` is a function of the values collected so far.
+ */
+export type Vals = Record<string, number>;
+
+export type Choice = { label: ReactNode; value: number; /** If set, this choice is wrong and this is why. */ wrong?: string };
+
+export type Step = {
+  /** Store the accepted value under this name for later steps and the board. */
+  key?: string;
+  say: string;
+  /** Shown after a miss. */
+  hint?: string;
+} & (
+  | { kind: "ask"; parts: AskPart[]; accept?: (given: number[]) => boolean }
+  | { kind: "choose"; options: Choice[] }
+  | { kind: "tap"; label: string }
+  | { kind: "board"; /** Return true, or a message saying what to fix. */ check?: (v: number) => true | string; tip?: string }
+);
+
+export interface StepProblem<D> {
+  id: string;
+  title: string;
+  data: D;
+  steps: (v: Vals) => Step[];
+  /** The finished fact, shown big at the end. */
+  final: (v: Vals) => ReactNode;
+}
+
+export interface BoardProps<D> {
+  data: D;
+  vals: Vals;
+  /** How many steps are finished. */
+  index: number;
+  /** The step waiting for an answer, or null when the problem is done. */
+  step: Step | null;
+  /** For "board" steps: hand in a move. */
+  submit: (v: number) => void;
+}
+
+export type PlayResult = { clean: boolean };
+
+export function StepPlay<D>({
+  problem,
+  Board,
+  host,
+  last,
+  onDone,
+}: {
+  problem: StepProblem<D>;
+  Board: ComponentType<BoardProps<D>>;
+  host: Host;
+  /** True on the last problem of a lesson (changes the button label). */
+  last?: boolean;
+  onDone: (r: PlayResult) => void;
+}) {
+  const [vals, setVals] = useState<Vals>({});
+  const [index, setIndex] = useState(0);
+  const [misses, setMisses] = useState(0);
+  const [stepMiss, setStepMiss] = useState(0);
+  const [note, setNote] = useState<{ tone: "ok" | "oops"; text: string } | null>(null);
+  const [off, setOff] = useState<number[]>([]);
+  const [shake, setShake] = useState(false);
+
+  const steps = useMemo(() => problem.steps(vals), [problem, vals]);
+  const done = index >= steps.length;
+  const step = done ? null : steps[index];
+
+  const right = (value?: number) => {
+    const key = step?.key;
+    const next = key !== undefined && value !== undefined ? { ...vals, [key]: value } : vals;
+    playTone(index + 1 >= problem.steps(next).length ? "win" : "ok");
+    if (next !== vals) setVals(next);
+    setIndex((i) => i + 1);
+    setStepMiss(0);
+    setOff([]);
+    setNote(null);
+  };
+  const wrong = (text?: string) => {
+    playTone("no");
+    setMisses((m) => m + 1);
+    setStepMiss((m) => m + 1);
+    setNote({ tone: "oops", text: text ?? step?.hint ?? "Not yet. Look at the picture and try again." });
+    setShake(true);
+    window.setTimeout(() => setShake(false), 400);
+  };
+  const submit = (v: number) => {
+    if (!step || step.kind !== "board") return;
+    const res = step.check ? step.check(v) : true;
+    if (res === true) right(v);
+    else wrong(res);
+  };
+
+  const mood: Mood = done ? "cheer" : note?.tone === "oops" ? "oops" : "talk";
+  const say = done ? (misses === 0 ? "No help needed. That was the easy way." : "You got there. Showing it again is how it sticks.") : step!.say;
+
+  return (
+    <div className={`kp ${shake ? "kp-shake" : ""}`}>
+      <div className="eq-bar">
+        <span>{problem.title}</span>
+        <span className="step-count">{done ? "done" : `step ${index + 1} of ${steps.length}`}</span>
+      </div>
+      <div className="pips" aria-hidden>
+        {steps.map((_, i) => (
+          <i key={i} className={i < index ? "on" : i === index ? "now" : ""} />
+        ))}
+      </div>
+      <div className="kp-grid">
+        <div className="kp-board sticker">
+          <Board data={problem.data} vals={vals} index={index} step={step} submit={submit} />
+        </div>
+        <div className="kp-side">
+          <Coach host={host} mood={mood} say={say} note={done ? null : note} compact />
+          <div className="kp-controls sticker">
+            {step?.kind === "ask" && (
+              <Ask
+                key={`${problem.id}-${index}`}
+                parts={step.parts}
+                accept={step.accept}
+                reveal={stepMiss >= 2}
+                onRight={(g) => right(g[0])}
+                onWrong={() => wrong()}
+              />
+            )}
+            {step?.kind === "choose" && (
+              <div className="choices">
+                {step.options.map((o, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className="tool"
+                    disabled={off.includes(i)}
+                    onClick={() => {
+                      if (o.wrong) {
+                        setOff((x) => [...x, i]);
+                        wrong(o.wrong);
+                      } else right(o.value);
+                    }}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {step?.kind === "tap" && (
+              <button type="button" className="go-btn" onClick={() => right()}>
+                {step.label}
+              </button>
+            )}
+            {step?.kind === "board" && <p className="tray-label">👆 {step.tip ?? "Use the picture."}</p>}
+            {done && (
+              <>
+                <div className="final-answer">{problem.final(vals)}</div>
+                <button type="button" className="go-btn" onClick={() => onDone({ clean: misses === 0 })}>
+                  {last ? "Finish" : "Next one →"}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
