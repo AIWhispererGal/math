@@ -1,6 +1,5 @@
 import { Component, Suspense, lazy, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { MODULES, type ModuleInfo, type ModuleProps } from "./modules/registry";
-import LazyLeo from "./shared/LazyLeo";
 import { PLACES } from "./shared/places";
 import { playTone } from "./shared/sound";
 import { shared, useShared } from "./shared/store";
@@ -127,7 +126,7 @@ function Hub({ onOpen }: { onOpen: (id: string) => void }) {
       <main>
         <section className="hub-hero sticker">
           <div className="hub-hosts" aria-hidden>
-            <LazyLeo mood="idle" size={96} />
+            <img src="images/leo.webp" alt="" />
             <img src="images/louie.webp" alt="" />
           </div>
           <div className="hub-copy">
