@@ -1,8 +1,8 @@
 # The Easy Way
 
 Hands-on math for grades 4 and up. Each module teaches one visual method for a
-kind of arithmetic that tends to slow kids down before pre-algebra. Leo and
-Louie host: two kids who dislike extra work and always look for the easy way.
+kind of math that tends to slow kids down. Three kids host: Leo and Louie, who
+dislike extra work and always look for the easy way, and Lāilakh, who looks ahead.
 
 | # | Module | Topic | The method |
 |---|--------|-------|------------|
@@ -16,10 +16,15 @@ Louie host: two kids who dislike extra work and always look for the easy way.
 | 8 | The Fence Stays | Decimals | The decimal point is a fence that never moves; the digits slide past it |
 | 9 | Batches and Blocks | Ratios and percent | Ratio tables (find one first), then percent from ten-percent blocks |
 | 10 | The Mystery Box | Algebra | x is a cardboard box on a level scale; do the same to both sides |
+| 11 | The Angle Chase | Angles and parallel lines | An angle is a turn; straight lines make 180, crossing lines match, parallel lines copy, triangle corners make a line |
+| 12 | The Circle's Secret | Where π comes from | Trap the circle between an inside shape and an outside shape, then double the sides until the two numbers agree |
+| 13 | Oscar's Triangles | Sine, cosine, tangent | Same angle, same ratio; "Oscar Had A Heap Of Apples"; a small ratio card instead of a calculator |
+| 14 | The Little Letters | Math symbols | n, π, θ, Δ, Σ, √, ∞, ε and i, each shown as a picture |
 
 Modules 1 to 6 are the "Number sense" shelf (grades 4 to 6). Modules 7 to 10 are
-"Bridge to algebra" (grades 6 and up). A third host, Lāilakh, is introduced on the
-home screen for a future "Peek ahead" shelf.
+"Bridge to algebra" (grades 6 and up). Modules 11 to 14 are "Peek ahead", hosted by
+Lāilakh: a first, picture-only look at geometry, π and limits, trigonometry and the
+symbols of later math.
 
 One place-value color code is used everywhere: orange ones, green tens, blue
 hundreds, purple thousands, pink tenths, cyan hundredths (`src/shared/places.ts`).
@@ -44,9 +49,10 @@ src/
     multiply/        Stick Multiplication (its own full-screen board layout)
     divide/          Connect the Dots Division (its own shell and solver)
     facts/ jumps/ fractions/ factors/ negatives/ decimals/ ratios/ algebra/
+    angles/ pi/ trig/ letters/
                      modules built on the shared kit
   kit/               shared lesson shell: path, lesson talk, step-by-step play, number pad
-  shared/            place colors, sound, saved settings, the two characters
+  shared/            place colors, sound, saved settings, the characters
   styles/            ez.css (sticker look, used by everything but multiply), leo.css
 ```
 
