@@ -12,7 +12,7 @@ import { fmt } from "../../kit/util";
  */
 export type FactsData =
   | { t: "spin"; rows: number; cols: number }
-  | { t: "half"; n: number }
+  | { t: "half"; n: number; /** just 10 × n: never cut in half */ whole?: boolean }
   | { t: "dbl"; k: 2 | 4 | 8; n: number }
   | { t: "nine"; n: number }
   | { t: "cut"; a: number; b: number; must?: number }
@@ -78,7 +78,12 @@ export function cutSteps(a: number, b: number, v: Vals, must?: number): Step[] {
           ? `${a} rows of ${b} is a lot. Cut the rows into two chunks. Tap a gap between rows, then tap Cut here. Tip: 5 rows is a friendly chunk.`
           : `Cut the ${a} rows into two chunks you know. Tap a gap between rows, then tap Cut here.`,
       tip: "Tap a gap between two rows. Then tap Cut here.",
-      check: (k) => (must && k !== must && k !== a - must ? `Any cut works. But for this first one, cut after ${must} rows so we can do it together.` : true),
+      check: (k) =>
+        k < 1 || k >= a
+          ? "Tap a gap between two rows first."
+          : must && k !== must && k !== a - must
+          ? `Any cut works. But for this first one, cut after ${must} rows so we can do it together.`
+          : true,
     },
   ];
   if (v.k === undefined) return s;
@@ -135,7 +140,7 @@ export const spinP = (rows: number, cols: number): FactsProblem => ({
 export const tenP = (n: number): FactsProblem => ({
   id: `ten-${n}`,
   title: `10 × ${n}`,
-  data: { t: "half", n },
+  data: { t: "half", n, whole: true },
   steps: () => [halfSteps(n)[0]],
   final: done(10, n),
 });

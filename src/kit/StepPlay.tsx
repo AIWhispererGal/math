@@ -106,7 +106,7 @@ export function StepPlay<D>({
     <div className={`kp ${shake ? "kp-shake" : ""}`}>
       <div className="eq-bar">
         <span>{problem.title}</span>
-        <span className="step-count">{done ? "done" : `step ${index + 1} of ${steps.length}`}</span>
+        <span className="step-count">{done ? "done" : `step ${index + 1}`}</span>
       </div>
       <div className="pips" aria-hidden>
         {steps.map((_, i) => (

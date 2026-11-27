@@ -10,7 +10,7 @@ const Pic = ({ data, index = 0, vals = {} }: { data: FactsData; index?: number; 
   <FactsBoard data={data} vals={vals} index={index} step={null} submit={() => {}} />
 );
 
-const def: KitModuleDef<FactsProblem> = {
+export const def: KitModuleDef<FactsProblem> = {
   id: "facts",
   title: "Break-Apart Facts",
   host: "Leo",
@@ -49,8 +49,7 @@ const def: KitModuleDef<FactsProblem> = {
         },
       ],
       make: () => {
-        const ns = sample([4, 6, 7, 8, 9], 4);
-        return [tenP(ns[0]), halfP(6), ...ns.slice(1).map(halfP)];
+        return [tenP(pick([4, 7, 8, 9])), halfP(6), ...sample([4, 7, 8, 9], 3).map(halfP)];
       },
     },
     {
@@ -66,8 +65,8 @@ const def: KitModuleDef<FactsProblem> = {
         },
       ],
       make: () => {
-        const ns = sample([3, 6, 7, 8, 9], 3);
-        return [dblP(2, 7), dblP(4, 6), dblP(4, ns[0]), dblP(8, ns[1]), dblP(8, ns[2])];
+        const ns = sample([3, 6, 7, 8, 9], 2);
+        return [dblP(2, 7), dblP(4, 6), dblP(4, pick([3, 7, 8, 9])), dblP(8, ns[0]), dblP(8, ns[1])];
       },
     },
     {
@@ -115,8 +114,9 @@ const def: KitModuleDef<FactsProblem> = {
         },
       ],
       make: () => {
-        const b = () => rint(6, 9);
-        return shuffle([pickP(8, b()), pickP(9, b()), pickP(pick([6, 7]), b()), pickP(pick([4, 5]), b()), pickP(pick([6, 7, 9]), b())]);
+        // five different facts: one for each shortcut, plus one more hard one
+        const bs = shuffle([6, 7, 8, 9]);
+        return shuffle([pickP(8, bs[0]), pickP(9, bs[1]), pickP(6, bs[2]), pickP(pick([4, 5]), bs[3]), pickP(7, rint(6, 9))]);
       },
     },
     {

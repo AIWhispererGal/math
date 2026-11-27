@@ -46,7 +46,7 @@ function sceneFor(d: FactsData, way: number | undefined, k: number | undefined, 
     };
   }
   if (d.t === "half") {
-    const cut = index >= 1;
+    const cut = index >= 1 && !d.whole;
     return {
       rows: 10,
       cols: d.n,
@@ -317,7 +317,7 @@ function HalveBoard({ a, b, times, index }: { a: number; b: number; times: 1 | 2
       </g>
       {!slid && <line x1={ox - 10} x2={ox + bw + 10} y1={oy + bh / 2} y2={oy + bh / 2} stroke={INK} strokeWidth="3" strokeDasharray="8 6" />}
       {/* labels */}
-      <text x={ox - 14} y={slid ? oy + bh / 4 + 7 : oy + bh / 2 + 7} textAnchor="end" fontSize="22" fontWeight="800" fill={INK}>
+      <text x={ox - 22} y={slid ? oy + bh / 4 + 7 : oy + bh / 2 + 7} textAnchor="end" fontSize="22" fontWeight="800" fill={INK}>
         {slid ? x / 2 : x}
       </text>
       <text x={slid ? ox + bw : ox + bw / 2} y={oy - 14} textAnchor="middle" fontSize="22" fontWeight="800" fill={INK}>
