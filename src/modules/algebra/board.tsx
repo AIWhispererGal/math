@@ -43,7 +43,7 @@ function Plate({ cx, y, boxes, dots, sym, open, x }: { cx: number; y: number; bo
       dots > 0 ? (
         <circle key={`d${i}`} cx={px} cy={py} r={ds * 0.4} fill={SUN} stroke={INK} strokeWidth="2.2" />
       ) : (
-        <circle key={`d${i}`} cx={px} cy={py} r={ds * 0.4} fill={INK} stroke={INK} strokeWidth="2.2" strokeDasharray="3 3" />
+        <circle key={`d${i}`} cx={px} cy={py} r={ds * 0.4} fill={INK} stroke={INK} strokeWidth="2.2" />
       )
     );
   }
@@ -71,12 +71,12 @@ function Scale({ a, b, c, d, sym, open, x, title, note }: { a: number; b: number
       <Plate cx={410} y={y} boxes={c} dots={d} sym={sym} open={open} x={x} />
       {/* beam and stand */}
       <path d={`M 150 ${y + 14} V ${y + 34} H 410 V ${y + 14}`} fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d={`M ${W / 2} ${y + 34} l -26 56 h 52 Z`} fill="#F3E2C8" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <text x={W / 2} y={y + 28} textAnchor="middle" fontSize="15" fontWeight="800" fill="#047857">
+      <path d={`M ${W / 2} ${y + 34} l -22 42 h 44 Z`} fill="#F3E2C8" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+      <text x={W / 2 + 36} y={y + 58} fontSize="15" fontWeight="800" fill="#047857">
         level
       </text>
       {note && (
-        <text x={W / 2} y={H - 10} textAnchor="middle" fontSize="16" fontWeight="800" fill="#6d5a74">
+        <text x={W / 2} y={H - 12} textAnchor="middle" fontSize="16" fontWeight="800" fill="#6d5a74">
           {note}
         </text>
       )}

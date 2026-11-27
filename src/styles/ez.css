@@ -374,6 +374,7 @@
   .lesson-talk { margin-left: auto; font-size: 0.9rem; }
   .kit-art { display: grid; place-items: center; padding: 10px; background: #fff8ee; }
   .kit-art > * { width: min(100%, 520px); }
+  &.ez .art-frame.kit-art > svg { width: min(100%, 520px); }
   .kit-art svg { background: transparent; }
   .kit-art .board-tools { display: none; }
   .note-card.no-art { grid-template-columns: 1fr; }

@@ -23,6 +23,10 @@ export type RtData =
 
 export type RtProblem = StepProblem<RtData>;
 
+/** "pencils" -> "pencil", for when there is exactly one. */
+const one = (name: string) => (/(x|ch|sh)es$/.test(name) ? name.slice(0, -2) : name.replace(/s$/, ""));
+const count = (n: number, name: string) => `${n} ${n === 1 ? one(name) : name}`;
+
 /* ---------- ratio tables ---------- */
 export const tableP = (id: string, title: string, top: string, bot: string, cols: Col[], done: string): RtProblem => ({
   id: `table-${id}`,
@@ -37,7 +41,7 @@ export const tableP = (id: string, title: string, top: string, bot: string, cols
               key: `c${i}`,
               say: c.say ?? "",
               hint: c.hint ?? "Do the same thing to both rows.",
-              parts: c.ask === "y" ? [`${c.x} ${top} → `, { blank: c.y }, ` ${bot}`] : [{ blank: c.x }, ` ${top} → ${c.y} ${bot}`],
+              parts: c.ask === "y" ? [`${count(c.x, top)} → `, { blank: c.y }, ` ${bot}`] : [{ blank: c.x }, ` ${top} → ${count(c.y, bot)}`],
             },
           ]
         : []

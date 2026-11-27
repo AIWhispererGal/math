@@ -7,6 +7,9 @@ const H = 380;
 const TOPC = "#FFC857";
 const BOTC = "#7DD3FC";
 const PINK = "#F9A8D4";
+/** If a row is named after a color, paint it that color. */
+const NAMED: Record<string, string> = { red: "#EF6A5B", white: "#ffffff", blue: "#60A5FA", yellow: "#FFC857", juice: "#FB923C", water: "#7DD3FC" };
+const tone = (name: string, fallback: string) => NAMED[name] ?? fallback;
 
 /** Two rows that always grow together. Arrows say what was done to both rows. */
 function Table({ top, bot, cols, vals }: { top: string; bot: string; cols: Col[]; vals: Vals }) {
@@ -22,8 +25,8 @@ function Table({ top, bot, cols, vals }: { top: string; bot: string; cols: Col[]
   const shown = cols.filter((_, i) => i === 0 || !cols[i - 1].ask || vals[`c${i - 1}`] !== undefined);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`A table of ${top} and ${bot}`}>
-      <rect x={14} y={yT} width={left - 22} height={rh} rx={14} fill={TOPC} stroke={INK} strokeWidth="3" />
-      <rect x={14} y={yT + rh + 8} width={left - 22} height={rh} rx={14} fill={BOTC} stroke={INK} strokeWidth="3" />
+      <rect x={14} y={yT} width={left - 22} height={rh} rx={14} fill={tone(top, TOPC)} stroke={INK} strokeWidth="3" />
+      <rect x={14} y={yT + rh + 8} width={left - 22} height={rh} rx={14} fill={tone(bot, BOTC)} stroke={INK} strokeWidth="3" />
       {[top, bot].map((t, r) => (
         <text key={r} x={14 + (left - 22) / 2} y={yT + r * (rh + 8) + rh / 2 + 6} textAnchor="middle" fontSize={t.length > 9 ? 15 : 18} fontWeight="800" fill={INK}>
           {t}
@@ -87,7 +90,7 @@ function Mixes({ top, bot, a, b, k, scaled }: { top: string; bot: string; a: [nu
           </text>
           {[0, 1].map((row) =>
             Array.from({ length: r.mix[row] }, (_, i) => (
-              <circle key={`${row}-${i}`} cx={150 + i * s + s / 2} cy={r.y + 22 + row * 42} r={Math.min(15, s * 0.42)} fill={row === 0 ? TOPC : BOTC} stroke={INK} strokeWidth="2.2" />
+              <circle key={`${row}-${i}`} cx={150 + i * s + s / 2} cy={r.y + 22 + row * 42} r={Math.min(15, s * 0.42)} fill={row === 0 ? tone(top, TOPC) : tone(bot, BOTC)} stroke={INK} strokeWidth="2.2" />
             ))
           )}
           <text x={136} y={r.y + 28} textAnchor="end" fontSize="15" fontWeight="800" fill={INK}>
@@ -157,7 +160,7 @@ function Blocks({ total, pct, unit, sale, vals }: { total: number; pct: number; 
         return (
           <g key={i}>
             <rect x={x + i * bw} y={y} width={bw} height={bh} fill={full ? PINK : "#fff"} stroke={INK} strokeWidth="2.5" />
-            {isHalf && <rect x={x + i * bw} y={y} width={bw / 2} height={bh} fill={PINK} stroke={INK} strokeWidth="2.5" />}
+            {isHalf && <rect x={x + i * bw + 1} y={y + 1} width={bw / 2 - 1} height={bh - 2} fill={PINK} />}
             <text x={x + i * bw + bw / 2} y={y + 28} textAnchor="middle" fontSize="13" fontWeight="800" fill={INK}>
               10%
             </text>

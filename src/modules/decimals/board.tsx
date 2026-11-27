@@ -52,7 +52,7 @@ const Digit = ({ x, y, cw, p, children, size = 44, ghost }: { x: number; y: numb
   </text>
 );
 
-function ReadBoard({ h, done, ghostZero }: { h: number; done: boolean; ghostZero?: boolean }) {
+function ReadBoard({ h, done }: { h: number; done: boolean }) {
   const places = [0, -1, -2];
   const cw = 110;
   const { X, fenceX } = columns(places, cw);
@@ -68,10 +68,14 @@ function ReadBoard({ h, done, ghostZero }: { h: number; done: boolean; ghostZero
             {Array.from({ length: d }, (_, i) => (
               <circle key={i} cx={X(p) + cw / 2 + ((i % 3) - 1) * 30} cy={top + 52 + Math.floor(i / 3) * 34} r={r} fill={PLACES[p].color} stroke={INK} strokeWidth="2.2" />
             ))}
-            <rect x={X(p) + 22} y={top + 246} width={cw - 44} height={62} rx={12} fill="#fff" stroke={INK} strokeWidth="2.5" />
-            <Digit x={X(p)} y={top + 293} cw={cw} p={p} ghost={!done || (ghostZero && p === -2)}>
-              {done || (ghostZero && p === -2) ? d : "?"}
-            </Digit>
+            {(p > -2 || digitAt(h, -2) > 0) && (
+              <>
+                <rect x={X(p) + 22} y={top + 246} width={cw - 44} height={62} rx={12} fill="#fff" stroke={INK} strokeWidth="2.5" />
+                <Digit x={X(p)} y={top + 293} cw={cw} p={p} ghost={!done}>
+                  {done ? d : "?"}
+                </Digit>
+              </>
+            )}
           </g>
         );
       })}

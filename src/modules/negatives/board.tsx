@@ -58,10 +58,10 @@ function Slider({
           {title}
         </text>
       )}
-      <text x={x0} y={y - 34} fontSize="15" fontWeight="800" fill={INK}>
+      <text x={x0 - 12} y={68} fontSize="15" fontWeight="800" fill="#6d5a74">
         ← darker · less
       </text>
-      <text x={x1} y={y - 34} textAnchor="end" fontSize="15" fontWeight="800" fill={INK}>
+      <text x={x1 + 12} y={68} textAnchor="end" fontSize="15" fontWeight="800" fill="#6d5a74">
         more · lighter →
       </text>
       <rect x={x0 - 14} y={y - 16} width={x1 - x0 + 28} height={32} rx={16} fill="url(#ngFade)" stroke={INK} strokeWidth="3" />
