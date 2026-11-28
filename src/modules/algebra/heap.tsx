@@ -207,12 +207,12 @@ export function AhaBoard({ data, vals }: { data: Extract<AlData, { t: "aha" }>; 
         top + 168,
         10,
         10,
-        (i) => (!solved ? "#fff" : data.kind === "plus" ? (i < data.x ? GRAIN : SUN) : [GRAIN, "#FDBA74", "#A7F3D0", "#BFDBFE", "#DDD6FE", "#FBCFE8"][Math.floor(i / data.x) % 6]),
+        (i) => (!solved ? "#fff" : data.kind === "plus" ? (i < data.x ? "#5EC2B7" : SUN) : [GRAIN, "#FDBA74", "#A7F3D0", "#BFDBFE", "#DDD6FE", "#FBCFE8"][Math.floor(i / data.x) % 6]),
         0
       )}
       <text x={cx} y={top + (data.total > 10 ? 272 : 244)} textAnchor="middle" fontSize="20" fontWeight="800" fill={INK}>
         {data.total} altogether
-        {solved ? (data.kind === "plus" ? ` · ${data.x} were hidden` : ` · ${data.x} in each`) : ""}
+        {solved ? (data.kind === "plus" ? ` · the ${data.x} teal ones were hidden` : ` · ${data.x} in each`) : ""}
       </text>
     </svg>
   );
