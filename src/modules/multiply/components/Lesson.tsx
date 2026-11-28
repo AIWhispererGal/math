@@ -402,7 +402,7 @@ function ArtView({ a }: { a: Art }) {
   }
 }
 
-export default function Lesson({ level, onClose }: { level: Level; onClose: () => void }) {
+export default function Lesson({ level, seen, onClose }: { level: Level; /** Already read once: it may be closed early. */ seen: boolean; onClose: () => void }) {
   const [i, setI] = useState(0);
   const s = level.slides[i];
   const last = i === level.slides.length - 1;
@@ -435,9 +435,11 @@ export default function Lesson({ level, onClose }: { level: Level; onClose: () =
               {level.emoji} {level.title}
             </h2>
           </div>
-          <button onClick={handleSkip} className="rounded-full bg-white/50 px-3 py-1 text-sm font-extrabold text-[#1f2a44] hover:bg-white/80">
-            Skip
-          </button>
+          {seen && (
+            <button onClick={handleSkip} className="rounded-full bg-white/50 px-3 py-1 text-sm font-extrabold text-[#1f2a44] hover:bg-white/80">
+              Close
+            </button>
+          )}
         </div>
         <div className="overflow-y-auto p-5">
           {s.lazy ? (

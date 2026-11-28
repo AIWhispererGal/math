@@ -7,8 +7,8 @@ export type Shelf = { id: string; title: string; note: string };
 
 /** The home screen groups modules into shelves, easiest first. */
 export const SHELVES: Shelf[] = [
-  { id: "numbers", title: "Number sense", note: "grades 4 to 6" },
-  { id: "bridge", title: "Bridge to algebra", note: "grades 6 and up" },
+  { id: "numbers", title: "Number sense", note: "adding, times tables, fractions" },
+  { id: "bridge", title: "Bridge to algebra", note: "negatives, decimals, percent, x" },
   { id: "peek", title: "Peek ahead", note: "a first look at what comes later" },
 ];
 

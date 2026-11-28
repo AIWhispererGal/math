@@ -14,7 +14,19 @@ export type AlData =
   /** a boxes + b dots  =  c boxes + d dots.  b < 0 means |b| dots are missing (dark chips). */
   | { t: "scale"; a: number; b: number; c: number; d: number; x: number; sym: Sym }
   | { t: "area"; k: number; n: number; x: number; solve: boolean }
-  | { t: "back"; x: number; ops: Op[] };
+  | { t: "back"; x: number; ops: Op[] }
+  /** A heap puzzle, the way an Egyptian scribe posed it: words on a scroll, an uncounted pile. */
+  | { t: "aha"; kind: "plus" | "times" | "part"; cover: Cover; lines: string[]; n: number; total: number; x: number; guess: number }
+  /** Two kinds of wrapping, two different hidden numbers. */
+  | { t: "gifts"; a: number; b: number; x: number; y: number };
+
+/** Anything that hides a number will do. */
+export type Cover = "heap" | "gift" | "laundry";
+export const COVER: Record<Cover, { one: string; many: string; loose: string; looseOne: string }> = {
+  heap: { one: "heap", many: "heaps", loose: "grains", looseOne: "grain" },
+  gift: { one: "gift", many: "gifts", loose: "marbles", looseOne: "marble" },
+  laundry: { one: "laundry pile", many: "laundry piles", loose: "socks", looseOne: "sock" },
+};
 
 export type AlProblem = StepProblem<AlData>;
 
@@ -221,3 +233,115 @@ export const backP = (x: number, ops: Op[]): AlProblem => {
     final: () => `The number was ${x}`,
   };
 };
+
+/* ---------- the heap: puzzles from a 3,500-year-old scroll ---------- */
+/** "A heap and 3 more make 10." */
+export const ahaPlusP = (more: number, total: number, cover: Cover = "heap"): AlProblem => {
+  const c = COVER[cover];
+  const x = total - more;
+  return {
+    id: `aha-plus-${cover}-${more}-${total}`,
+    title: `A ${c.one} and ${more} more make ${total}`,
+    data: { t: "aha", kind: "plus", cover, lines: [`A ${c.one}`, `and ${more} more`, `make ${total}.`, "How big is", `the ${c.one}?`], n: more, total, x, guess: 0 },
+    steps: () => [
+      {
+        kind: "ask",
+        key: "x",
+        say: `Nobody has counted the ${c.one}. But we know it and ${more} loose ${more === 1 ? c.looseOne : c.loose} make ${total} altogether. Take the ${more} loose ones away. What is left is the ${c.one}.`,
+        hint: `${total} take away ${more}.`,
+        parts: [`${total} − ${more} = `, { blank: x }],
+      },
+    ],
+    final: () => `The ${c.one} hid ${x}.  ${x} + ${more} = ${total}`,
+  };
+};
+
+/** "3 heaps, all the same, make 12." */
+export const ahaTimesP = (k: number, total: number, cover: Cover = "heap"): AlProblem => {
+  const c = COVER[cover];
+  const x = total / k;
+  return {
+    id: `aha-times-${cover}-${k}-${total}`,
+    title: `${k} ${c.many}, all the same, make ${total}`,
+    data: { t: "aha", kind: "times", cover, lines: [`${k} ${c.many},`, "all the same,", `make ${total}.`, "How big is", `one ${c.one}?`], n: k, total, x, guess: 0 },
+    steps: () => [
+      {
+        kind: "ask",
+        key: "x",
+        say: `${k} ${c.many}. Every one hides the same number. Together they make ${total}. Share the ${total} fairly between the ${k}.`,
+        hint: `${total} shared between ${k}.`,
+        parts: [`${total} ÷ ${k} = `, { blank: x }],
+      },
+    ],
+    final: () => `Each ${c.one} hid ${x}.  ${k} × ${x} = ${total}`,
+  };
+};
+
+const PART: Record<number, string> = { 2: "half", 3: "third", 4: "quarter", 5: "fifth" };
+/**
+ * "A heap and its quarter together make 15": problem 26 on the Rhind papyrus.
+ * The scribe's own lazy way: guess a number that is easy to cut up, see how
+ * far off it is, then scale the guess.
+ */
+export const ahaPartP = (n: number, total: number): AlProblem => {
+  const guess = n;
+  const got = guess + 1;
+  const k = total / got;
+  const x = guess * k;
+  return {
+    id: `aha-part-${n}-${total}`,
+    title: `A heap and its ${PART[n]} make ${total}`,
+    data: { t: "aha", kind: "part", cover: "heap", lines: ["A heap", `and its ${PART[n]}`, "together", `make ${total}.`], n, total, x, guess },
+    steps: () => [
+      {
+        kind: "ask",
+        key: "q",
+        say: `This one is from the real scroll. The scribe did not hunt for the answer. He made a lazy guess: a heap that is easy to cut into ${n}. He guessed ${guess}. What is a ${PART[n]} of ${guess}?`,
+        hint: `${guess} cut into ${n} equal parts.`,
+        parts: [`a ${PART[n]} of ${guess} = `, { blank: 1 }],
+      },
+      { kind: "ask", key: "s", say: `So his guess and its ${PART[n]} make how much?`, hint: `${guess} + 1.`, parts: [`${guess} + 1 = `, { blank: got }] },
+      {
+        kind: "ask",
+        key: "k",
+        say: `The guess makes ${got}. But the scroll says ${total}. The guess is too small. How many times does ${got} fit into ${total}?`,
+        hint: `${got} × ? = ${total}.`,
+        parts: [`${total} ÷ ${got} = `, { blank: k }],
+      },
+      {
+        kind: "ask",
+        key: "x",
+        say: `${total} is ${k} times as big. So the real heap is ${k} times as big as the guess.`,
+        hint: `${k} × ${guess}.`,
+        parts: [`${k} × ${guess} = `, { blank: x }],
+      },
+      { kind: "ask", key: "chk", say: `Check it like the scribe did. A ${PART[n]} of ${x} is ${x / n}. Add it to the heap.`, hint: `${x} + ${x / n}.`, parts: [`${x} + ${x / n} = `, { blank: total }] },
+    ],
+    final: () => `The heap is ${x}.  ${x} + ${x / n} = ${total}`,
+  };
+};
+
+/** Different wrapping, different number: 2 red gifts and 1 blue gift is 2x + y. */
+export const giftsP = (a: number, b: number, x: number, y: number): AlProblem => ({
+  id: `gifts-${a}-${b}-${x}-${y}`,
+  title: `${side(a, 0, "x")} + ${b === 1 ? "y" : `${b}y`}  when x = ${x} and y = ${y}`,
+  data: { t: "gifts", a, b, x, y },
+  steps: () => [
+    {
+      kind: "ask",
+      key: "p",
+      say: `Two kinds of wrapping, so two different numbers. Red gifts are x. Blue gifts are y. Each red one hides ${x}. How many in the ${a === 1 ? "red gift" : `${a} red gifts`}?`,
+      hint: `${a} × ${x}.`,
+      parts: [`${a} × ${x} = `, { blank: a * x }],
+    },
+    {
+      kind: "ask",
+      key: "q",
+      say: `Each blue one hides ${y}. How many in the ${b === 1 ? "blue gift" : `${b} blue gifts`}?`,
+      hint: `${b} × ${y}.`,
+      parts: [`${b} × ${y} = `, { blank: b * y }],
+    },
+    { kind: "ask", key: "t", say: "Now put the two colors together.", hint: `${a * x} + ${b * y}.`, parts: [`${a * x} + ${b * y} = `, { blank: a * x + b * y }] },
+  ],
+  final: () => `${side(a, 0, "x")} + ${b === 1 ? "y" : `${b}y`} = ${a * x + b * y}  when x = ${x} and y = ${y}`,
+});

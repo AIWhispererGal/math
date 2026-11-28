@@ -1,0 +1,241 @@
+/**
+ * Which standard each lesson practises.
+ *
+ * Codes are stored once in Common Core form ("6.EE.B.7", "G-SRT.C.6") and
+ * printed the way each state writes them:
+ *   California (CA CCSSM): no cluster letter. "6.EE.7", high school "G-SRT.6".
+ *   New Jersey (2023 NJSLS-Mathematics): cluster letter, dots throughout.
+ *     "6.EE.B.7", high school "G.SRT.C.6". Two grade 4 standards were
+ *     renumbered in 2023 when Measurement and Data was split.
+ * The alignment is a suggestion. An empty list means the lesson is enrichment
+ * with no K-12 code.
+ */
+export type State = "CA" | "NJ";
+export const STATES: { id: State; name: string; doc: string }[] = [
+  { id: "CA", name: "California", doc: "California Common Core State Standards: Mathematics" },
+  { id: "NJ", name: "New Jersey", doc: "New Jersey Student Learning Standards: Mathematics (2023)" },
+];
+
+const NJ_RENUMBERED: Record<string, string> = { "4.MD.C.5": "4.M.B.4", "4.MD.C.7": "4.M.B.6" };
+/** In New Jersey these are "plus" standards: not expected of every student. */
+const NJ_PLUS = new Set(["A-SSE.B.4", "F-TF.A.1"]);
+
+export function codeFor(state: State, code: string): string {
+  const hs = /^[NAFGS]-/.test(code);
+  if (state === "CA") return code.replace(/\.[A-D]\.(\d)/, ".$1");
+  const nj = NJ_RENUMBERED[code] ?? code;
+  return (hs ? nj.replace("-", ".") : nj) + (NJ_PLUS.has(code) ? " (+)" : "");
+}
+
+/** What each standard asks for, in a few plain words. */
+export const ABOUT: Record<string, string> = {
+  "3.OA.A.2": "Division as equal shares and equal groups",
+  "3.OA.B.5": "Use properties of multiplication (turn-around, break-apart)",
+  "3.OA.C.7": "Multiply and divide within 100",
+  "3.NF.A.1": "A fraction a/b as a parts of size 1/b",
+  "3.NBT.A.2": "Add and subtract within 1,000 using place-value strategies",
+  "4.NBT.B.4": "Add and subtract multi-digit whole numbers",
+  "4.NBT.B.5": "Multiply up to 4 digits by 1 digit, and 2 digits by 2 digits",
+  "4.NBT.B.6": "Divide up to 4 digits by 1 digit, with remainders",
+  "4.OA.B.4": "Factors, multiples, prime and composite",
+  "4.NF.A.1": "Equivalent fractions",
+  "4.NF.A.2": "Compare fractions with different denominators",
+  "4.NF.B.3": "Add and subtract fractions with like denominators; mixed numbers",
+  "4.NF.C.6": "Decimal notation for tenths and hundredths",
+  "4.NF.C.7": "Compare decimals to hundredths",
+  "4.MD.C.5": "Angles as turns, measured in degrees",
+  "4.MD.C.7": "Angle measure is additive; find unknown angles",
+  "5.NBT.A.1": "A digit is worth 10 times the place to its right",
+  "5.NBT.A.2": "Patterns when multiplying or dividing by powers of 10",
+  "5.NBT.A.3": "Read, write and compare decimals to thousandths",
+  "5.NBT.B.5": "Multiply multi-digit whole numbers",
+  "5.NBT.B.6": "Divide up to 4 digits by 2 digits",
+  "5.NBT.B.7": "Add, subtract, multiply and divide decimals to hundredths",
+  "5.NF.A.1": "Add and subtract fractions with unlike denominators",
+  "5.NF.B.3": "A fraction as division; remainders as fractions",
+  "5.NF.B.4": "Multiply a fraction by a fraction",
+  "6.NS.B.2": "Divide multi-digit numbers",
+  "6.NS.B.3": "Compute with multi-digit decimals",
+  "6.NS.B.4": "Greatest common factor and least common multiple",
+  "6.NS.C.5": "Positive and negative numbers describe opposite directions",
+  "6.NS.C.6": "Rational numbers on the number line; opposites",
+  "6.NS.C.7": "Order and compare rational numbers",
+  "6.RP.A.1": "The idea of a ratio",
+  "6.RP.A.3": "Ratio tables, unit rates and percent",
+  "6.EE.A.2": "Write, read and evaluate expressions with letters",
+  "6.EE.A.3": "Equivalent expressions; the distributive property",
+  "6.EE.B.5": "Solving an equation means finding the value that makes it true",
+  "6.EE.B.6": "Use a variable for an unknown number",
+  "6.EE.B.7": "Solve x + p = q and px = q",
+  "7.NS.A.1": "Add and subtract rational numbers",
+  "7.NS.A.2": "Multiply and divide rational numbers",
+  "7.RP.A.2": "Recognize proportional relationships",
+  "7.RP.A.3": "Multi-step ratio and percent problems",
+  "7.EE.B.4": "Solve px + q = r and p(x + q) = r",
+  "7.G.B.4": "Circumference and area of a circle",
+  "7.G.B.5": "Supplementary, vertical and adjacent angles",
+  "8.EE.A.2": "Square roots",
+  "8.EE.C.7": "Solve linear equations, variables on both sides",
+  "8.NS.A.2": "Approximate irrational numbers",
+  "8.G.A.5": "Triangle angle sum; parallel lines cut by a transversal",
+  "G-CO.C.9": "Theorems about lines and angles",
+  "G-CO.C.10": "Theorems about triangles (base angles of isosceles triangles)",
+  "G-SRT.A.2": "Similar figures: equal angles, proportional sides",
+  "G-SRT.C.6": "Trigonometric ratios come from similar right triangles",
+  "G-SRT.C.8": "Use trigonometric ratios to solve right triangles",
+  "G-GMD.A.1": "Informal arguments for circle formulas, including limits",
+  "N-CN.A.1": "The complex number i, with i² = −1",
+  "F-BF.A.2": "Arithmetic and geometric sequences",
+  "A-SSE.B.4": "Sum of a finite geometric series",
+};
+
+export const ALIGN: Record<string, string[]> = {
+  // Friendly Jumps
+  "jumps/to-ten": ["3.NBT.A.2"],
+  "jumps/tens-first": ["3.NBT.A.2"],
+  "jumps/too-far": ["3.NBT.A.2"],
+  "jumps/count-up": ["3.NBT.A.2"],
+  "jumps/slide": ["3.NBT.A.2"],
+  "jumps/zeros": ["3.NBT.A.2", "4.NBT.B.4"],
+  "jumps/big-up": ["4.NBT.B.4"],
+  "jumps/pick": ["4.NBT.B.4"],
+  // Break-Apart Facts
+  "facts/turn": ["3.OA.B.5"],
+  "facts/tens-fives": ["3.OA.B.5", "3.OA.C.7"],
+  "facts/doubles": ["3.OA.B.5", "3.OA.C.7"],
+  "facts/nines": ["3.OA.B.5", "3.OA.C.7"],
+  "facts/cut": ["3.OA.B.5"],
+  "facts/pick": ["3.OA.C.7"],
+  "facts/area": ["4.NBT.B.5"],
+  "facts/halve": ["4.NBT.B.5"],
+  // Stick Multiplication (levels 1 to 14)
+  "multiply/1": ["3.OA.C.7"],
+  "multiply/2": ["3.OA.C.7"],
+  "multiply/3": ["3.OA.C.7"],
+  "multiply/4": ["3.OA.C.7"],
+  "multiply/5": ["4.NBT.B.5"],
+  "multiply/6": ["4.NBT.B.5"],
+  "multiply/7": ["4.NBT.B.5"],
+  "multiply/8": ["4.NBT.B.5"],
+  "multiply/9": ["4.NBT.B.5"],
+  "multiply/10": ["4.NBT.B.5"],
+  "multiply/11": ["4.NBT.B.5"],
+  "multiply/12": ["4.NBT.B.5"],
+  "multiply/13": ["5.NBT.B.5"],
+  "multiply/14": ["5.NBT.B.5"],
+  // Connect the Dots Division
+  "divide/fair-shares": ["3.OA.A.2"],
+  "divide/group-lines": ["3.OA.A.2"],
+  "divide/digits-dots": ["4.NBT.B.6"],
+  "divide/color-columns": ["4.NBT.B.6"],
+  "divide/trade-lab": ["4.NBT.B.6"],
+  "divide/ones-lines": ["4.NBT.B.6"],
+  "divide/tens-lines": ["4.NBT.B.6"],
+  "divide/trade-divide": ["4.NBT.B.6"],
+  "divide/hundreds-zero": ["4.NBT.B.6"],
+  "divide/shape-lab": ["5.NBT.B.6"],
+  "divide/two-digit-easy": ["5.NBT.B.6"],
+  "divide/three-bridge": ["5.NBT.B.6"],
+  "divide/zero-bridge": ["5.NBT.B.6"],
+  "divide/borrow-bridge": ["5.NBT.B.6"],
+  "divide/leftovers": ["4.NBT.B.6"],
+  "divide/fraction-way": ["5.NF.B.3"],
+  "divide/shrink": ["4.NF.A.1"],
+  "divide/fence-intro": ["5.NBT.B.7"],
+  "divide/cross-fence": ["5.NBT.B.7"],
+  "divide/hundredths": ["5.NBT.B.7", "6.NS.B.3"],
+  "divide/nap-show": ["6.NS.B.2"],
+  // Factor Lab
+  "factors/rect": ["4.OA.B.4"],
+  "factors/prime": ["4.OA.B.4"],
+  "factors/last-digit": ["4.OA.B.4"],
+  "factors/digit-sum": ["4.OA.B.4"],
+  "factors/four-six": ["4.OA.B.4"],
+  "factors/split": ["4.OA.B.4"],
+  "factors/tree": ["4.OA.B.4", "6.NS.B.4"],
+  "factors/gcf": ["6.NS.B.4"],
+  "factors/lcm": ["6.NS.B.4"],
+  // Slice It Fractions
+  "fractions/name": ["3.NF.A.1"],
+  "fractions/equiv": ["4.NF.A.1"],
+  "fractions/shrink": ["4.NF.A.1"],
+  "fractions/like": ["4.NF.B.3"],
+  "fractions/compare": ["4.NF.A.2"],
+  "fractions/add": ["5.NF.A.1"],
+  "fractions/subtract": ["5.NF.A.1"],
+  "fractions/mixed": ["4.NF.B.3"],
+  "fractions/times": ["5.NF.B.4"],
+  // Light and Dark Numbers
+  "negatives/slider": ["6.NS.C.5", "6.NS.C.6"],
+  "negatives/more": ["6.NS.C.7"],
+  "negatives/chips": ["7.NS.A.1"],
+  "negatives/dash": ["6.NS.C.6"],
+  "negatives/hop": ["7.NS.A.1"],
+  "negatives/take": ["7.NS.A.1"],
+  "negatives/flip": ["7.NS.A.1"],
+  "negatives/times": ["7.NS.A.2"],
+  // The Fence Stays
+  "decimals/read": ["4.NF.C.6"],
+  "decimals/zero": ["5.NBT.A.3"],
+  "decimals/bigger": ["4.NF.C.7", "5.NBT.A.3"],
+  "decimals/times-ten": ["5.NBT.A.1", "5.NBT.A.2"],
+  "decimals/divide-ten": ["5.NBT.A.1", "5.NBT.A.2"],
+  "decimals/add": ["5.NBT.B.7"],
+  "decimals/times": ["5.NBT.B.7"],
+  "decimals/names": ["4.NF.C.6", "6.RP.A.3"],
+  // Batches and Blocks
+  "ratios/batches": ["6.RP.A.1", "6.RP.A.3"],
+  "ratios/one": ["6.RP.A.3"],
+  "ratios/moves": ["6.RP.A.3"],
+  "ratios/same": ["6.RP.A.3", "7.RP.A.2"],
+  "ratios/percent": ["6.RP.A.3"],
+  "ratios/blocks": ["6.RP.A.3"],
+  "ratios/half-blocks": ["6.RP.A.3"],
+  "ratios/sale": ["7.RP.A.3"],
+  // The Mystery Box
+  "algebra/heap": ["6.EE.B.6", "6.EE.B.7"],
+  "algebra/peek": ["6.EE.A.2"],
+  "algebra/name": ["6.EE.A.2", "6.EE.B.6"],
+  "algebra/level": ["6.EE.B.5", "6.EE.B.7"],
+  "algebra/share": ["6.EE.B.7"],
+  "algebra/two": ["7.EE.B.4"],
+  "algebra/both": ["8.EE.C.7"],
+  "algebra/holes": ["7.EE.B.4"],
+  "algebra/area": ["6.EE.A.3"],
+  "algebra/back": ["7.EE.B.4"],
+  // The Angle Chase
+  "angles/turn": ["4.MD.C.5"],
+  "angles/line": ["4.MD.C.7", "7.G.B.5"],
+  "angles/cross": ["7.G.B.5"],
+  "angles/point": ["7.G.B.5"],
+  "angles/parallel": ["8.G.A.5"],
+  "angles/triangle": ["8.G.A.5"],
+  "angles/special": ["G-CO.C.10"],
+  "angles/chase": ["8.G.A.5", "7.G.B.5"],
+  // The Circle's Secret
+  "pi/wrap": ["7.G.B.4"],
+  "pi/hex": ["G-GMD.A.1"],
+  "pi/square": ["G-GMD.A.1"],
+  "pi/squeeze": ["G-GMD.A.1"],
+  "pi/use": ["7.G.B.4"],
+  "pi/limit": ["G-GMD.A.1"],
+  "pi/pizza": ["7.G.B.4", "G-GMD.A.1"],
+  // Oscar's Triangles
+  "trig/scale": ["G-SRT.A.2"],
+  "trig/half": ["G-SRT.C.6"],
+  "trig/name": ["G-SRT.C.6"],
+  "trig/oscar": ["G-SRT.C.6"],
+  "trig/card": ["G-SRT.C.8"],
+  "trig/shadows": ["G-SRT.C.8"],
+  "trig/angle": ["G-SRT.C.8"],
+  // The Little Letters
+  "letters/n": ["6.EE.A.2"],
+  "letters/pi": ["7.G.B.4", "8.NS.A.2"],
+  "letters/theta": ["8.G.A.5", "7.G.B.5"],
+  "letters/delta": ["7.NS.A.1"],
+  "letters/sigma": ["F-BF.A.2"],
+  "letters/root": ["8.EE.A.2", "8.NS.A.2"],
+  "letters/inf": ["A-SSE.B.4"],
+  "letters/eps": [],
+  "letters/i": ["N-CN.A.1"],
+};

@@ -1,4 +1,4 @@
-import { useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { playTone } from "../shared/sound";
 import { Ask, type AskPart } from "./Ask";
 import { Coach, type Host, type Mood } from "./Coach";
@@ -46,7 +46,23 @@ export interface BoardProps<D> {
   submit: (v: number) => void;
 }
 
-export type PlayResult = { clean: boolean };
+export type PlayResult = {
+  /** no wrong try at all */
+  clean: boolean;
+  wrong: number;
+  /** times the answer had to be shown */
+  shown: number;
+  /** wrong tries that came too fast to have been thought about */
+  fast: number;
+};
+
+/**
+ * Guess watching. A wrong try that comes right on the heels of another one
+ * was not thought about. A few of those in a row and the lesson steps in.
+ */
+const FAST_MS = 4000;
+const GUESS_LIMIT = 3;
+export const GuessContext = createContext<((r: PlayResult) => void) | null>(null);
 
 export function StepPlay<D>({
   problem,
@@ -69,6 +85,9 @@ export function StepPlay<D>({
   const [note, setNote] = useState<{ tone: "ok" | "oops"; text: string } | null>(null);
   const [off, setOff] = useState<number[]>([]);
   const [shake, setShake] = useState(false);
+  const onGuess = useContext(GuessContext);
+  /** when the last try (or the start of the problem) happened, and the run of rushed wrong tries */
+  const watch = useRef({ at: Date.now(), streak: 0, fast: 0, shown: 0, wrong: 0 });
 
   const steps = useMemo(() => problem.steps(vals), [problem, vals]);
   const done = index >= steps.length;
@@ -83,8 +102,23 @@ export function StepPlay<D>({
     setStepMiss(0);
     setOff([]);
     setNote(null);
+    watch.current.at = Date.now();
   };
   const wrong = (text?: string) => {
+    const w = watch.current;
+    const now = Date.now();
+    // Picking wrong choices one after another runs out of choices fast, so it counts for more.
+    if (now - w.at < FAST_MS && w.wrong > 0) {
+      w.fast += 1;
+      w.streak += step?.kind === "choose" ? 1.5 : 1;
+    } else w.streak = 0;
+    w.at = now;
+    w.wrong += 1;
+    if (w.streak >= GUESS_LIMIT && onGuess) {
+      playTone("no");
+      onGuess({ clean: false, wrong: w.wrong, shown: w.shown, fast: w.fast });
+      return;
+    }
     playTone("no");
     setMisses((m) => m + 1);
     setStepMiss((m) => m + 1);
@@ -125,7 +159,12 @@ export function StepPlay<D>({
                 key={`${problem.id}-${index}`}
                 parts={step.parts}
                 accept={step.accept}
-                reveal={stepMiss >= 2}
+                reveal={stepMiss >= 3}
+                onShown={() => {
+                  watch.current.shown += 1;
+                  watch.current.at = Date.now() + 3500;
+                  setNote({ tone: "oops", text: "Watch where each number goes. Then it is your turn." });
+                }}
                 onRight={(g) => right(g[0])}
                 onWrong={() => wrong()}
               />
@@ -159,7 +198,7 @@ export function StepPlay<D>({
             {done && (
               <>
                 <div className="final-answer">{problem.final(vals)}</div>
-                <button type="button" className="go-btn" onClick={() => onDone({ clean: misses === 0 })}>
+                <button type="button" className="go-btn" onClick={() => onDone({ clean: misses === 0, wrong: watch.current.wrong, shown: watch.current.shown, fast: watch.current.fast })}>
                   {last ? "Finish" : "Next one →"}
                 </button>
               </>

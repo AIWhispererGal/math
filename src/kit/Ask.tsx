@@ -8,6 +8,9 @@ import { playTone } from "../shared/sound";
 export type FracPart = number | string | { blank: number };
 export type AskPart = string | { blank: number } | { frac: [FracPart, FracPart] };
 
+/** How long a shown answer stays on screen. */
+const SHOW_MS = 3500;
+
 function answersOf(parts: AskPart[]): number[] {
   const out: number[] = [];
   for (const p of parts) {
@@ -24,24 +27,42 @@ export function Ask({
   onRight,
   onWrong,
   reveal,
+  onShown,
 }: {
   parts: AskPart[];
   /** Custom check for all blanks together (default: each blank equals its answer). */
   accept?: (given: number[]) => boolean;
   onRight: (given: number[]) => void;
   onWrong: (given: number[]) => void;
-  /** When true, a "Show me" button fills in the answers. */
+  /**
+   * When true, a "Show me" button appears. It shows the answer for a moment
+   * and then takes it away again, so the answer still has to be typed.
+   */
   reveal?: boolean;
+  onShown?: () => void;
 }) {
   const answers = useMemo(() => answersOf(parts), [parts]);
   const [vals, setVals] = useState<string[]>(() => answers.map(() => ""));
   const [active, setActive] = useState(0);
   const [bad, setBad] = useState<number[]>([]);
-  const live = useRef({ vals, active });
-  live.current = { vals, active };
+  /** "show": the answer is on screen and the pad is locked. "after": it is gone again. */
+  const [peek, setPeek] = useState<"no" | "show" | "after">("no");
+  const live = useRef({ vals, active, peek });
+  live.current = { vals, active, peek };
+
+  useEffect(() => {
+    if (peek !== "show") return;
+    const t = window.setTimeout(() => {
+      setVals(answers.map(() => ""));
+      setActive(0);
+      setPeek("after");
+    }, SHOW_MS);
+    return () => window.clearTimeout(t);
+  }, [peek, answers]);
 
   const type = (d: string) => {
     const { vals: v, active: a } = live.current;
+    if (live.current.peek === "show") return;
     if (v[a].length >= 7) return;
     playTone("pop");
     setBad([]);
@@ -49,12 +70,14 @@ export function Ask({
   };
   const erase = () => {
     const { vals: v, active: a } = live.current;
+    if (live.current.peek === "show") return;
     setBad([]);
     if (v[a] === "" && a > 0) return setActive(a - 1);
     setVals(v.map((x, i) => (i === a ? x.slice(0, -1) : x)));
   };
   const check = () => {
     const { vals: v, active: a } = live.current;
+    if (live.current.peek === "show") return;
     const empty = v.findIndex((x) => x === "");
     if (empty >= 0) {
       if (v[a] !== "") setActive(empty);
@@ -94,7 +117,7 @@ export function Ask({
       <button
         key={`b${i}`}
         type="button"
-        className={`ask-box ${i === active ? "on" : ""} ${bad.includes(i) ? "bad" : ""}`}
+        className={`ask-box ${i === active && peek !== "show" ? "on" : ""} ${bad.includes(i) ? "bad" : ""} ${peek === "show" ? "ghost" : ""}`}
         onClick={() => setActive(i)}
         aria-label={`Answer box ${i + 1}${vals[i] ? `, ${vals[i]}` : ", empty"}`}
       >
@@ -121,7 +144,7 @@ export function Ask({
           )
         )}
       </div>
-      <div className="keypad" role="group" aria-label="Number pad">
+      <div className={`keypad ${peek === "show" ? "locked" : ""}`} role="group" aria-label="Number pad">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
           <button key={d} type="button" onClick={() => type(d)}>
             {d}
@@ -137,13 +160,25 @@ export function Ask({
           ✓
         </button>
       </div>
-      {reveal && (
+      {peek === "show" && (
+        <p className="ask-peek" role="status">
+          Look closely. It goes away in a moment.
+        </p>
+      )}
+      {peek === "after" && (
+        <p className="ask-peek" role="status">
+          Now you type it.
+        </p>
+      )}
+      {reveal && peek === "no" && (
         <button
           type="button"
           className="text-btn"
           onClick={() => {
             setBad([]);
             setVals(answers.map(String));
+            setPeek("show");
+            onShown?.();
           }}
         >
           Show me

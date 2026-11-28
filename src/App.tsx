@@ -2,7 +2,12 @@ import { Component, Suspense, lazy, useEffect, useMemo, useState, type Component
 import { MODULES, SHELVES, type ModuleInfo, type ModuleProps } from "./modules/registry";
 import { PLACES } from "./shared/places";
 import { playTone } from "./shared/sound";
+import { Avatar } from "./shared/avatar";
+import { stickerById } from "./shared/stickers";
 import { shared, useShared } from "./shared/store";
+
+const Me = lazy(() => import("./me/Me"));
+const Teachers = lazy(() => import("./teachers/Teachers"));
 
 /* ---------- tiny hash router: "#/" is home, "#/facts" is a module ---------- */
 function readRoute(): string {
@@ -70,6 +75,24 @@ export default function App() {
     document.title = info ? `${info.title} · The Easy Way` : "The Easy Way · Math with Leo, Louie and Lāilakh";
   }, [info]);
 
+  if (route === "me" || route === "teachers") {
+    const Page = route === "me" ? Me : Teachers;
+    return (
+      <Boundary key={route} onHome={() => go("")}>
+        <Suspense
+          fallback={
+            <div className="ez">
+              <main>
+                <p className="hub-loading">One moment…</p>
+              </main>
+            </div>
+          }
+        >
+          <Page onHome={() => go("")} />
+        </Suspense>
+      </Boundary>
+    );
+  }
   if (!info) return <Hub onOpen={go} />;
   const Mod = lazyModule(info);
   return (
@@ -93,7 +116,8 @@ export default function App() {
 function Hub({ onOpen }: { onOpen: (id: string) => void }) {
   const sh = useShared();
   const [draft, setDraft] = useState(sh.name);
-  const stars = useMemo(() => Object.values(sh.progress).reduce((n, p) => n + p.stars, 0), [sh.progress]);
+  const stars = useMemo(() => Object.values(sh.progress).reduce((n, p) => n + p.stars, 0) - sh.spent, [sh.progress, sh.spent]);
+  const pins = sh.pins.map(stickerById).filter((x) => !!x);
 
   return (
     <div className="ez">
@@ -107,7 +131,7 @@ function Hub({ onOpen }: { onOpen: (id: string) => void }) {
           The Easy Way
         </span>
         <div className="top-meta">
-          <span className="stars" title="Stars from every module">
+          <span className="stars" title="Stars you can spend">
             {stars} ★
           </span>
           <button
@@ -129,7 +153,7 @@ function Hub({ onOpen }: { onOpen: (id: string) => void }) {
             <img src="images/louie.webp" alt="" />
           </div>
           <div className="hub-copy">
-            <p className="kicker">Math for grades 4 and up</p>
+            <p className="kicker">Math you can see</p>
             <h1>The Easy Way</h1>
             <p className="lede">
               Leo, Louie and Lāilakh do not like extra work. So they found a picture method for each kind of math that slows kids down. It is
@@ -148,6 +172,20 @@ function Hub({ onOpen }: { onOpen: (id: string) => void }) {
               />
             </label>
           </div>
+          <button className="hub-me" onClick={() => onOpen("me")} aria-label="Open my stuff: avatar and stickers">
+            <span className="me-face">
+              <Avatar look={sh.look} />
+              {pins.map((p, i) => (
+                <span key={p.id} className={`stk pin pin-${i} ${p.shiny ? "shiny" : ""}`}>
+                  <i>{p.art}</i>
+                </span>
+              ))}
+            </span>
+            <b>My stuff</b>
+            <em>
+              {stars} ★ · {sh.stickers.length} stickers
+            </em>
+          </button>
         </section>
 
         {SHELVES.map((shelf) => (
@@ -223,10 +261,13 @@ function Hub({ onOpen }: { onOpen: (id: string) => void }) {
         <section className="hub-adults sticker">
           <h2>For grown-ups</h2>
           <p>
-            Each module teaches one visual method, in small steps, with the reason it works. Nothing is timed and there are no quizzes. A step
-            is mastered by showing it again without help. Progress is saved in this browser only. The modules can be done in any order, but
-            they are listed in the order most kids need them.
+            Each module teaches one visual method, in small steps, with the reason it works. Nothing is timed against the clock. A lesson is
+            mastered by solving every problem with no help; rushing through wrong answers sends the student back to the idea. Progress is saved
+            in this browser only.
           </p>
+          <button className="ghost-btn" onClick={() => onOpen("teachers")}>
+            Teacher page: standards and activity
+          </button>
         </section>
       </main>
     </div>

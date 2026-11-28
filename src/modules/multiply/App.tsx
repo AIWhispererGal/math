@@ -722,7 +722,7 @@ export default function App({ onHome }: { onHome: () => void }) {
           }}
         />
       )}
-      {lesson && <Lesson key={level.id} level={level} onClose={closeLesson} />}
+      {lesson && <Lesson key={level.id} level={level} seen={save.seen.includes(level.id)} onClose={closeLesson} />}
       {story && (
         <Story
           onClose={() => setStory(false)}

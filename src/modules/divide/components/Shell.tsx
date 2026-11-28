@@ -27,7 +27,7 @@ export function Home({
         <div className="hero-card sticker">
           <img className="hero-louie" src="images/louie.webp" alt="Easy Louie, a sleepy student teacher in a yellow hoodie, holding markers" />
           <div>
-            <p className="kicker">Visual division · grades 4 to 6</p>
+            <p className="kicker">Visual division</p>
             <h1>Connect the Dots Division</h1>
             <p className="lede">
               Louie is a student who hates extra work. His easy way is colored lines: orange ones, green tens, blue hundreds, pink tenths. Drag the line. Count the lines. That is the quotient.
@@ -242,9 +242,6 @@ export function LessonView({
                 I'll try
               </button>
             )}
-            <button className="text-btn" onClick={() => setPhase("play")}>
-              Skip the talk
-            </button>
           </div>
         </div>
       )}

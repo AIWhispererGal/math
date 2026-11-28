@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { writeRun } from "../shared/log";
 import { playTone } from "../shared/sound";
+import { stickerById } from "../shared/stickers";
 import { shared, useShared } from "../shared/store";
 import { Coach, type Host } from "./Coach";
-import type { PlayResult } from "./StepPlay";
+import { GuessContext, type PlayResult } from "./StepPlay";
 
 /**
  * The shell every new module shares: a path of lessons, a short talk before
@@ -42,7 +44,7 @@ function load(id: string): Save {
   }
 }
 
-export function KitModule<P>({ def, onHome }: { def: KitModuleDef<P>; onHome: () => void }) {
+export function KitModule<P extends { id: string }>({ def, onHome }: { def: KitModuleDef<P>; onHome: () => void }) {
   const sh = useShared();
   const [save, setSave] = useState<Save>(() => load(def.id));
   const [screen, setScreen] = useState<"path" | "lesson" | "notes">("path");
@@ -59,6 +61,7 @@ export function KitModule<P>({ def, onHome }: { def: KitModuleDef<P>; onHome: ()
       done: def.lessons.filter((l) => (save.stars[l.id] ?? 0) > 0).length,
       total: def.lessons.length,
       stars: save.points,
+      mastered: def.lessons.filter((l) => (save.stars[l.id] ?? 0) >= 3).length,
     });
   }, [save, def]);
 
@@ -132,7 +135,7 @@ export function KitModule<P>({ def, onHome }: { def: KitModuleDef<P>; onHome: ()
             <div className="path kit-path">
               {def.lessons.map((l, i) => {
                 const stars = save.stars[l.id] ?? 0;
-                const locked = !save.unlockAll && i > 0 && !save.stars[def.lessons[i - 1].id];
+                const locked = !save.unlockAll && i > 0 && !save.stars[def.lessons[i - 1].id] && !stars;
                 return (
                   <button key={l.id} className={`node ${locked ? "locked" : ""} ${stars ? "done" : ""}`} disabled={locked} onClick={() => open(l.id)}>
                     <span className="node-num" style={{ background: def.color }}>
@@ -141,6 +144,7 @@ export function KitModule<P>({ def, onHome }: { def: KitModuleDef<P>; onHome: ()
                     <span>
                       <strong>{l.title}</strong>
                       <em>{l.subtitle}</em>
+                      {stars >= 3 && <b className="node-tag">Mastered</b>}
                     </span>
                     <span className="node-star" aria-label={`${stars} of 3 stars`}>
                       {[1, 2, 3].map((k) => (
@@ -162,6 +166,7 @@ export function KitModule<P>({ def, onHome }: { def: KitModuleDef<P>; onHome: ()
             lesson={lesson}
             number={li + 1}
             name={sh.name || "Friend"}
+            stickers={sh.stickers}
             replay={(save.stars[lesson.id] ?? 0) > 0}
             hasNext={li + 1 < def.lessons.length}
             onExit={() => setScreen("path")}
@@ -193,11 +198,17 @@ export function KitModule<P>({ def, onHome }: { def: KitModuleDef<P>; onHome: ()
   );
 }
 
-function LessonView<P>({
+/** How long a new idea stays up before "Next" wakes up, so it cannot be clicked straight past. */
+const READ_MS = 2500;
+/** At most this many extra problems are added to one run after answers had to be shown. */
+const MAX_EXTRA = 2;
+
+function LessonView<P extends { id: string }>({
   def,
   lesson,
   number,
   name,
+  stickers,
   replay,
   hasNext,
   onExit,
@@ -210,6 +221,7 @@ function LessonView<P>({
   lesson: KitLesson<P>;
   number: number;
   name: string;
+  stickers: string[];
   replay: boolean;
   hasNext: boolean;
   onExit: () => void;
@@ -218,24 +230,104 @@ function LessonView<P>({
   onAgain: () => void;
   onNext: () => void;
 }) {
-  const problems = useMemo(() => lesson.make(), [lesson]);
+  const [problems, setProblems] = useState<P[]>(() => lesson.make());
   const [phase, setPhase] = useState<"intro" | "play" | "end">(replay ? "play" : "intro");
   const [slide, setSlide] = useState(0);
+  /** slides that have been up long enough to move on from */
+  const [read, setRead] = useState(replay ? lesson.intro.length : 0);
   const [pi, setPi] = useState(0);
-  const [cleanN, setCleanN] = useState(0);
+  /** bumped to start the same problem over */
+  const [tries, setTries] = useState(0);
+  const [extra, setExtra] = useState<number[]>([]);
+  const [sentBack, setSentBack] = useState(0);
+  const [nudge, setNudge] = useState(false);
+  const tally = useRef({ at: Date.now(), clean: 0, wrong: 0, shown: 0, fast: 0, solved: 0, had: stickers.length });
+  const [stars, setStars] = useState(1);
   const Play = def.Play;
 
-  const stars = cleanN >= problems.length ? 3 : cleanN >= problems.length - 1 ? 2 : 1;
+  useEffect(() => {
+    if (phase !== "intro" || slide < read) return;
+    const t = window.setTimeout(() => setRead(slide + 1), READ_MS);
+    return () => window.clearTimeout(t);
+  }, [phase, slide, read]);
+
+  const record = (finished: boolean, total: number, got: number, back: number) => {
+    const t = tally.current;
+    writeRun({
+      m: def.id,
+      l: lesson.id,
+      at: t.at,
+      secs: Math.round((Date.now() - t.at) / 1000),
+      problems: total,
+      clean: t.clean,
+      wrong: t.wrong,
+      shown: t.shown,
+      fast: t.fast,
+      sentBack: back,
+      stars: got,
+      finished,
+    });
+  };
+
+  /** A new problem of the same kind as problem i, not already in this run if possible. */
+  const fresh = (i: number): P => {
+    const used = new Set(problems.map((p) => p.id));
+    let pick = problems[i];
+    for (let k = 0; k < 6; k++) {
+      const made = lesson.make();
+      pick = made[Math.min(i, made.length - 1)];
+      if (!used.has(pick.id)) break;
+    }
+    return pick;
+  };
+
   const finish = (r: PlayResult) => {
+    const t = tally.current;
     onProblem(r.clean);
-    const clean = cleanN + (r.clean ? 1 : 0);
-    setCleanN(clean);
-    if (pi + 1 >= problems.length) {
-      onFinish(clean >= problems.length ? 3 : clean >= problems.length - 1 ? 2 : 1);
+    t.clean += r.clean ? 1 : 0;
+    t.wrong += r.wrong;
+    t.shown += r.shown;
+    t.fast += r.fast;
+    t.solved += 1;
+    let list = problems;
+    // The answer had to be shown: one more of the same kind, at the end, with no help.
+    if (r.shown > 0 && extra.length < MAX_EXTRA) {
+      list = [...problems, fresh(pi)];
+      setProblems(list);
+      setExtra([...extra, list.length - 1]);
+    }
+    if (pi + 1 >= list.length) {
+      const got = t.clean >= list.length && sentBack === 0 ? 3 : t.clean >= list.length - 1 && t.shown === 0 && sentBack === 0 ? 2 : 1;
+      setStars(got);
+      onFinish(got);
+      record(true, list.length, got, sentBack);
       setPhase("end");
       window.scrollTo(0, 0);
-    } else setPi(pi + 1);
+    } else {
+      record(false, list.length, 0, sentBack);
+      setPi(pi + 1);
+      setTries(0);
+    }
   };
+
+  /** Too many rushed wrong tries: back to the idea, then the same problem from the top. */
+  const guessed = (r: PlayResult) => {
+    const t = tally.current;
+    t.wrong += r.wrong;
+    t.shown += r.shown;
+    t.fast += r.fast;
+    record(false, problems.length, 0, sentBack + 1);
+    setSentBack(sentBack + 1);
+    setNudge(true);
+    setSlide(0);
+    setRead(0);
+    setTries(tries + 1);
+    setPhase("intro");
+    window.scrollTo(0, 0);
+  };
+
+  const won = stickers.slice(tally.current.had).map(stickerById).filter((x) => !!x);
+  const waiting = slide >= read;
 
   return (
     <div className="lesson">
@@ -247,6 +339,7 @@ function LessonView<P>({
           <p className="kicker">
             Lesson {number}
             {phase === "play" && ` · problem ${pi + 1} of ${problems.length}`}
+            {phase === "play" && extra.includes(pi) && " · one more, all you"}
           </p>
           <h1>{lesson.title}</h1>
         </div>
@@ -259,7 +352,11 @@ function LessonView<P>({
       {phase === "intro" && (
         <div className="intro">
           <div className="art-frame kit-art">{lesson.intro[slide].art}</div>
-          <Coach host={def.host} say={lesson.intro[slide].say} />
+          <Coach
+            host={def.host}
+            mood={nudge && slide === 0 ? "oops" : "talk"}
+            say={nudge && slide === 0 ? `Hold on, ${name}. That looked like guessing. No rush. Here is the idea once more. ${lesson.intro[0].say}` : lesson.intro[slide].say}
+          />
           <div className="hero-actions">
             {slide > 0 && (
               <button className="ghost-btn" onClick={() => setSlide(slide - 1)}>
@@ -267,21 +364,30 @@ function LessonView<P>({
               </button>
             )}
             {slide < lesson.intro.length - 1 ? (
-              <button className="go-btn" onClick={() => setSlide(slide + 1)}>
+              <button className="go-btn" disabled={waiting} onClick={() => setSlide(slide + 1)}>
                 Next idea
               </button>
             ) : (
-              <button className="go-btn" onClick={() => setPhase("play")}>
+              <button
+                className="go-btn"
+                disabled={waiting}
+                onClick={() => {
+                  setNudge(false);
+                  setPhase("play");
+                }}
+              >
                 I'll try
               </button>
             )}
-            <button className="text-btn" onClick={() => setPhase("play")}>
-              Skip the talk
-            </button>
+            {waiting && <span className="read-wait">Read it first…</span>}
           </div>
         </div>
       )}
-      {phase === "play" && <Play key={pi} problem={problems[pi]} last={pi + 1 >= problems.length} onDone={finish} />}
+      {phase === "play" && (
+        <GuessContext.Provider value={guessed}>
+          <Play key={`${pi}-${tries}`} problem={problems[pi]} last={pi + 1 >= problems.length} onDone={finish} />
+        </GuessContext.Provider>
+      )}
       {phase === "end" && (
         <div className="end-card sticker">
           <Confetti />
@@ -298,9 +404,25 @@ function LessonView<P>({
             say={
               stars === 3
                 ? `${name}, every problem with no help. Three stars. That is mastered.`
-                : `${name}, lesson done. ${cleanN} of ${problems.length} with no help. Do it once more for three stars, or move on.`
+                : `${name}, lesson done. ${tally.current.clean} of ${problems.length} with no help. Do it once more for three stars, or move on.`
             }
           />
+          {won.length > 0 && (
+            <div className="won">
+              <p className="kicker">{won.length === 1 ? "New sticker" : "New stickers"}</p>
+              <div className="won-row">
+                {won.map((st) => (
+                  <span key={st.id} className={`stk ${st.shiny ? "shiny" : ""}`} title={st.name}>
+                    <i>{st.art}</i>
+                    <b>{st.name}</b>
+                  </span>
+                ))}
+              </div>
+              <a className="text-btn" href="#/me">
+                Open my sticker book
+              </a>
+            </div>
+          )}
           <div className="hero-actions">
             {hasNext && (
               <button className="go-btn" onClick={onNext}>

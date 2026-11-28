@@ -1,9 +1,10 @@
 import { KitModule, type KitModuleDef } from "../../kit/KitModule";
 import { StepPlay, type BoardProps } from "../../kit/StepPlay";
-import { sample, shuffle } from "../../kit/util";
+import { pick, sample, shuffle } from "../../kit/util";
 import type { ModuleProps } from "../registry";
 import { AlBoard } from "./board";
-import { areaP, backP, nameP, peekP, scaleP, type AlData, type AlProblem } from "./problems";
+import { AhaWord, Covers } from "./heap";
+import { ahaPartP, ahaPlusP, ahaTimesP, areaP, backP, giftsP, nameP, peekP, scaleP, type AlData, type AlProblem } from "./problems";
 
 const Pic = ({ data, index = 0, vals = {} }: { data: AlData; index?: number; vals?: BoardProps<AlData>["vals"] }) => (
   <AlBoard data={data} vals={vals} index={index} step={null} submit={() => {}} />
@@ -22,6 +23,33 @@ export const def: KitModuleDef<AlProblem> = {
     "Leo here. People see an x in their math and panic. I do not panic. Panicking is work. An x is just a cardboard box with a number hiding inside. I am too lazy to guess what is in it. So I use a scale and let the box tell me.",
   Play: ({ problem, last, onDone }) => <StepPlay problem={problem} Board={AlBoard} host="Leo" last={last} onDone={onDone} />,
   lessons: [
+    {
+      id: "heap",
+      title: "The heap",
+      subtitle: "A puzzle from a 3,500-year-old scroll",
+      intro: [
+        {
+          art: <AhaWord />,
+          say: "Hiding a number is an old trick. About 3,500 years ago in Egypt, a scribe named Ahmose copied math puzzles onto a long paper scroll. Many of them are about a heap. Their word for heap was aha. In their picture-writing it ended with a little heap and a little rolled-up scroll.",
+        },
+        {
+          art: <Pic data={{ t: "aha", kind: "plus", cover: "heap", lines: ["A heap", "and 3 more", "make 10.", "How big is", "the heap?"], n: 3, total: 10, x: 7, guess: 0 }} />,
+          say: "A heap is a pile nobody has counted yet. Think of grain. The puzzle gives you clues, and the clues tell you the number. A heap and 3 more make 10? Then the heap was 7. No counting grain. I like that.",
+        },
+        {
+          art: <Covers />,
+          say: "It does not have to be grain. A wrapped gift hides a number. So does my pile of laundry. Egypt wrote a whole word. About three thousand years later, people got even lazier and wrote one letter: x. Same idea.",
+        },
+      ],
+      make: () => [
+        ahaPlusP(3, 10),
+        ahaTimesP(pick([3, 4]), 12, "gift"),
+        ahaPlusP(pick([4, 5]), pick([9, 11]), "laundry"),
+        ahaTimesP(pick([2, 5]), pick([10, 20]), "heap"),
+        ahaPartP(4, 15),
+        ahaPartP(...pick<[number, number]>([[2, 9], [3, 16], [5, 12], [2, 12], [3, 8]])),
+      ],
+    },
     {
       id: "peek",
       title: "What is in the box?",
@@ -51,8 +79,16 @@ export const def: KitModuleDef<AlProblem> = {
           art: <Pic data={{ t: "peek", boxes: 2, dots: 3, x: 4, sym: "x", name: true }} index={2} />,
           say: "Careful. 2x + 3 is NOT 5x. Boxes and loose dots are different things, like 2 bags of apples and 3 apples. If x is 4, then 2x + 3 is 8 + 3 = 11.",
         },
+        {
+          art: <Pic data={{ t: "gifts", a: 2, b: 1, x: 3, y: 5 }} />,
+          say: "What if two different numbers are hiding? Then use two kinds of wrapping. Red gifts are x. Blue gifts are y. Same wrapping, same number. Different wrapping, different number. Two reds and a blue: 2x + y.",
+        },
       ],
-      make: () => [nameP(2, 3, 4), ...shuffle([...sample([nameP(3, 1, 2), nameP(1, 4, 6), nameP(4, 2, 3)], 2), ...sample([peekP(2, 5, 3, "x"), peekP(4, 1, 2, "x"), peekP(3, 2, 5, "x")], 2)])],
+      make: () => [
+        nameP(2, 3, 4),
+        ...shuffle([...sample([nameP(3, 1, 2), nameP(1, 4, 6), nameP(4, 2, 3)], 2), ...sample([peekP(2, 5, 3, "x"), peekP(4, 1, 2, "x"), peekP(3, 2, 5, "x")], 2)]),
+        giftsP(...pick<[number, number, number, number]>([[2, 1, 3, 5], [1, 2, 4, 3], [3, 1, 2, 6], [2, 2, 5, 2]])),
+      ],
     },
     {
       id: "level",
@@ -186,6 +222,11 @@ export const def: KitModuleDef<AlProblem> = {
     },
   ],
   notes: [
+    {
+      title: "The heap (aha)",
+      art: <AhaWord />,
+      body: "The Rhind papyrus is an Egyptian scroll of math puzzles, copied by the scribe Ahmose about 3,500 years ago. It is kept in the British Museum. Many of its puzzles ask for a heap: an amount nobody has counted. One reads: a heap and its quarter together make 15. Ahmose guessed 4, got 5, saw that 15 is 3 times as much, and scaled his guess up to 12. The other heap puzzles here are made up in the same style.",
+    },
     {
       title: "x is a box",
       art: <Pic data={{ t: "peek", boxes: 2, dots: 3, x: 4, sym: "x" }} />,

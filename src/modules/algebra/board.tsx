@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { BoardProps } from "../../kit/StepPlay";
 import { playTone } from "../../shared/sound";
+import { AhaBoard, GiftsBoard } from "./heap";
 import { eq, side, trail, type AlData, type Op, type Sym } from "./problems";
 
 const INK = "#241b2f";
@@ -231,6 +232,8 @@ function BackBoard({ x, ops, vals }: { x: number; ops: Op[]; vals: Record<string
 }
 
 export function AlBoard({ data, vals, index, step, submit }: BoardProps<AlData>) {
+  if (data.t === "aha") return <AhaBoard data={data} vals={vals} />;
+  if (data.t === "gifts") return <GiftsBoard a={data.a} b={data.b} x={data.x} y={data.y} vals={vals} />;
   if (data.t === "peek") {
     const done = !data.name && index >= (data.boxes > 1 ? 2 : 1);
     return (
