@@ -301,7 +301,7 @@ export default function Teachers({ onHome }: { onHome: () => void }) {
               </dd>
               <dt>Guessing</dt>
               <dd>
-                A wrong try that comes within four seconds of the one before counts as rushed. Three rushed tries in a row (or two rushed wrong picks
+                A wrong typed answer or wrong pick that comes within four seconds of the one before counts as rushed (moves on the picture do not). Three rushed tries in a row (or two rushed wrong picks
                 on a multiple-choice step) send the student back to the idea, and the problem starts over. The run is marked “Guessing”.
               </dd>
               <dt>Stars and “Mastered”</dt>

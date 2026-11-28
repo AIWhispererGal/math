@@ -108,7 +108,9 @@ export function StepPlay<D>({
     const w = watch.current;
     const now = Date.now();
     // Picking wrong choices one after another runs out of choices fast, so it counts for more.
-    if (now - w.at < FAST_MS && w.wrong > 0) {
+    // Moves on the picture are not counted: trying a move and checking it is how those steps are meant to be used.
+    if (step?.kind === "board") w.streak = 0;
+    else if (now - w.at < FAST_MS && w.wrong > 0) {
       w.fast += 1;
       w.streak += step?.kind === "choose" ? 1.5 : 1;
     } else w.streak = 0;
