@@ -1,0 +1,20 @@
+# Builds this app and publishes it to batdem.com/demos/lazymath/ on every push to main.
+# The shared steps live in AIWhispererGal/batdem-site.
+#
+# Needs one Actions secret in this repository: BATDEM_SITE_TOKEN, a fine-grained
+# GitHub token with "Contents: Read and write" on AIWhispererGal/batdem-site.
+name: Publish demo to batdem.com
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    uses: AIWhispererGal/batdem-site/.github/workflows/publish-demo.yml@main
+    with:
+      demo: lazymath
+      app_dir: .
+    secrets:
+      BATDEM_SITE_TOKEN: ${{ secrets.BATDEM_SITE_TOKEN }}
